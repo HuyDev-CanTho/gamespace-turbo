@@ -2,479 +2,674 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#090D16" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="assets/app_icon.jpg" />
-  <title>GameSpace Turbo — Mobile Game Manager &amp; Booster</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>GameSpace Turbo</title>
   <style>
-    /* Native Android APK adjustments */
-    .native-apk .view-switcher,
-    .native-apk #btnInstallApp,
-    .native-apk #btnSimInstall { display: none !important; }
-    .native-apk .top-bar { padding-top: 10px; }
+    :root {
+      --bg: #060A12;
+      --bg-2: #0B1222;
+      --card: rgba(16, 25, 44, 0.88);
+      --border: rgba(34, 211, 238, 0.22);
+      --border-soft: rgba(148, 163, 184, 0.14);
+      --cyan: #22D3EE;
+      --blue: #3B82F6;
+      --violet: #8B5CF6;
+      --green: #10B981;
+      --amber: #F59E0B;
+      --red: #EF4444;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 80% -10%, rgba(34,211,238,0.16), transparent 42%),
+                  radial-gradient(circle at 10% 30%, rgba(139,92,246,0.14), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 84px;
+    }
+    .hidden { display: none !important; }
+
+    /* Auth Gate */
+    .auth-screen {
+      position: fixed; inset: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: radial-gradient(circle at top, #10203D 0%, #060A12 68%);
+      overflow-y: auto;
+    }
+    .auth-card {
+      width: 100%; max-width: 400px;
+      background: rgba(11, 18, 34, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px 22px;
+      box-shadow: 0 0 40px rgba(34,211,238,0.14);
+    }
+    .auth-logo {
+      width: 72px; height: 72px; border-radius: 18px; display: block; margin: 0 auto 12px;
+      border: 2px solid var(--cyan); box-shadow: 0 0 24px rgba(34,211,238,0.4);
+    }
+    .auth-title { text-align: center; font-size: 22px; font-weight: 800; letter-spacing: 0.6px; color: var(--cyan); }
+    .auth-sub { text-align: center; font-size: 12px; color: var(--muted); margin: 4px 0 18px; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #070C17; border-radius: 12px; padding: 4px; margin-bottom: 16px; border: 1px solid var(--border-soft); }
+    .auth-tab { border: none; background: transparent; color: var(--muted); padding: 9px; border-radius: 9px; font-weight: 600; font-size: 13px; }
+    .auth-tab.active { background: linear-gradient(135deg, #0891B2, #2563EB); color: #fff; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .field input {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--border-soft); background: #070C17; color: var(--text);
+      font-size: 14px; outline: none;
+    }
+    .field input:focus { border-color: var(--cyan); }
+    .btn {
+      width: 100%; padding: 13px; border: none; border-radius: 14px;
+      font-size: 14px; font-weight: 700; cursor: pointer; transition: transform 0.1s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, #06B6D4, #3B82F6); color: #041016; }
+    .btn-google { background: #fff; color: #111827; margin-top: 10px; }
+    .btn-ghost { background: rgba(30,41,59,0.7); color: var(--text); border: 1px solid var(--border-soft); }
+    .btn-danger { background: rgba(239,68,68,0.18); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.4); }
+    .err-box { background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.4); color: #FCA5A5; padding: 9px 12px; border-radius: 10px; font-size: 12px; margin-bottom: 12px; }
+    .divider { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; color: var(--muted); font-size: 11px; }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border-soft); }
+
+    /* Top HUD Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(6, 10, 18, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--cyan); }
+    .brand-name { font-size: 16px; font-weight: 800; letter-spacing: 0.4px; }
+    .brand-dev { font-size: 11px; color: var(--cyan); }
+    .pill-btn {
+      border: 1px solid var(--border); background: rgba(34,211,238,0.12); color: var(--cyan);
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+
+    .container { padding: 14px 16px; max-width: 680px; margin: 0 auto; }
+
+    /* Live Telemetry Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border-soft);
+      border-radius: 14px; padding: 10px 8px; text-align: center;
+    }
+    .kpi-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+    .kpi-val { font-size: 16px; font-weight: 800; margin-top: 3px; color: var(--cyan); }
+    .kpi-val.ok { color: var(--green); }
+    .kpi-val.warn { color: var(--amber); }
+    .kpi-val.hot { color: var(--red); }
+
+    /* RAM Bar Card */
+    .ram-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px; margin-bottom: 14px;
+    }
+    .ram-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; }
+    .bar { height: 8px; background: #0A101E; border-radius: 99px; overflow: hidden; margin-bottom: 12px; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--violet)); border-radius: 99px; transition: width 0.35s ease; }
+    .quick-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .qbtn {
+      border: 1px solid var(--border-soft); background: #0D1528; color: var(--text);
+      border-radius: 12px; padding: 10px 6px; font-size: 12px; font-weight: 600; text-align: center;
+    }
+    .qbtn.active { border-color: var(--cyan); background: rgba(34,211,238,0.16); color: var(--cyan); }
+
+    /* Section Header & Filter */
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 10px; gap: 8px; }
+    .sec-title { font-size: 15px; font-weight: 800; letter-spacing: 0.3px; }
+    .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .chip {
+      border: 1px solid var(--border-soft); background: #0D1528; color: var(--muted);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .chip.active { background: var(--cyan); color: #041016; border-color: var(--cyan); }
+
+    /* Game Cards (REAL ICONS) */
+    .game-list { display: flex; flex-direction: column; gap: 10px; }
+    .game-card {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--card); border: 1px solid var(--border-soft);
+      border-radius: 18px; padding: 12px;
+    }
+    .game-icon {
+      width: 54px; height: 54px; border-radius: 14px; object-fit: cover; flex-shrink: 0;
+      background: #0B1222; border: 1px solid var(--border);
+    }
+    .game-icon-fallback {
+      width: 54px; height: 54px; border-radius: 14px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+      background: linear-gradient(135deg, #0E1F3A, #1B1638); border: 1px solid var(--border);
+    }
+    .game-info { flex: 1; min-width: 0; }
+    .game-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .game-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .launch-btn {
+      border: none; border-radius: 12px; padding: 10px 14px; font-size: 12px; font-weight: 800;
+      background: linear-gradient(135deg, #06B6D4, #3B82F6); color: #041016; flex-shrink: 0;
+    }
+    .empty-box {
+      text-align: center; padding: 28px 18px;
+      background: var(--card); border: 1px dashed var(--border); border-radius: 18px; color: var(--muted); font-size: 13px;
+    }
+
+    /* Tools & Voice Changer */
+    .card {
+      background: var(--card); border: 1px solid var(--border-soft);
+      border-radius: 18px; padding: 15px; margin-bottom: 12px;
+    }
+    .card h3 { font-size: 14px; font-weight: 800; margin-bottom: 10px; color: var(--cyan); }
+    .voice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .voice-chip {
+      padding: 11px 6px; border-radius: 12px; border: 1px solid var(--border-soft);
+      background: #0B1222; color: var(--text); text-align: center; font-size: 12px; font-weight: 600;
+    }
+    .voice-chip.active { border-color: var(--cyan); background: rgba(34,211,238,0.18); color: var(--cyan); }
+    .perm-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border-soft); font-size: 13px; }
+    .perm-row:last-child { border-bottom: none; }
+    .badge { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; }
+    .badge-ok { background: rgba(16,185,129,0.2); color: #6EE7B7; }
+    .badge-no { background: rgba(245,158,11,0.2); color: #FCD34D; }
+    .color-row { display: flex; gap: 10px; }
+    .color-dot { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; }
+    .color-dot.active { border-color: #fff; transform: scale(1.1); }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); }
+    .note { font-size: 11px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+
+    /* Bottom Nav */
+    .bnav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: rgba(6, 10, 18, 0.96); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-soft); padding: 8px 6px 10px;
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .nav-btn span { font-size: 18px; }
+    .nav-btn.active { color: var(--cyan); }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,0.72);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .modal {
+      width: 100%; max-width: 600px; max-height: 78vh; overflow-y: auto;
+      background: #0B1222; border-top: 1px solid var(--border);
+      border-radius: 22px 22px 0 0; padding: 18px 16px 24px;
+    }
+    .toast {
+      position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%); z-index: 120;
+      background: #0E1F3A; border: 1px solid var(--cyan); color: #F8FAFC;
+      padding: 10px 16px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.5); white-space: nowrap;
+    }
   </style>
 </head>
 <body>
-  <!-- App Boot Splash Animation -->
-  <div class="boot-splash" id="bootSplash">
-    <div class="boot-icon-wrap">
-      <div class="boot-ring"></div>
-      <img class="boot-icon" src="assets/app_icon.jpg" alt="GameSpace Turbo" />
+
+  <!-- AUTH GATE (NO DEMO ACCOUNTS) -->
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <img class="auth-logo" src="assets/app_icon.jpg" alt="GameSpace Turbo" />
+      <div class="auth-title">GAMESPACE TURBO</div>
+      <div class="auth-sub">Đăng nhập để mở khóa Gaming HUD &amp; Thanh nổi</div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Đăng nhập</button>
+        <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Đăng ký Email</button>
+      </div>
+
+      <div id="authError" class="err-box hidden"></div>
+
+      <div class="field hidden" id="fieldName">
+        <label>Tên hiển thị</label>
+        <input id="inpName" type="text" placeholder="Ví dụ: Huy Gamer" />
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input id="inpEmail" type="email" placeholder="ten@gmail.com" autocomplete="email" />
+      </div>
+      <div class="field">
+        <label>Mật khẩu (tối thiểu 6 ký tự)</label>
+        <input id="inpPass" type="password" placeholder="••••••" />
+      </div>
+
+      <button class="btn btn-primary" id="btnAuthSubmit" onclick="submitAuth()">Đăng nhập bằng Email</button>
+
+      <div class="divider">HOẶC</div>
+      <button class="btn btn-google" onclick="handleGoogleSignIn()">
+        <span>G</span> Tiếp tục với Google
+      </button>
+      <div class="note" style="text-align:center;">Không có tài khoản demo. Dữ liệu xác thực Email được mã hóa SHA-256 trên thiết bị.</div>
     </div>
-    <div class="boot-title">GameSpace Turbo</div>
-    <div class="boot-bar"><span></span></div>
   </div>
 
-  <div class="toast-container" id="toastContainer"></div>
-
-  <div class="app-frame" id="appFrame">
-    <!-- Mobile Frame Status Bar (visible only in Mobile View mode) -->
-    <div class="mobile-status-bar">
-      <span id="mobileClock">14:58</span>
-      <span class="camera-hole"></span>
-      <span>5G · 92% 🔋</span>
-    </div>
-
-    <!-- Top Bar -->
-    <header class="top-bar">
-      <div class="brand">
-        <img src="assets/app_icon.jpg" alt="Logo" />
-        <div>
-          <div class="brand-name">GAMESPACE TURBO</div>
-        </div>
-        <span id="roleBadge" class="role-chip">PLAYER</span>
-      </div>
-      <div class="top-actions">
-        <div class="view-switcher" title="Chuyển đổi giao diện Web & Điện thoại">
-          <button class="view-btn active" id="btnViewWeb">🖥️ Web</button>
-          <button class="view-btn" id="btnViewMobile">📱 Mobile</button>
-        </div>
-        <span id="playerTimePill" class="badge badge-ok">⏳ -- phút còn lại</span>
-        <button class="btn btn-sm btn-ghost" id="btnInstallApp">📲 Tải App Android</button>
-        <button class="btn btn-sm btn-ghost" id="btnNotifs">🔔 <span id="notifCount">1</span></button>
-        <button class="btn btn-sm btn-primary" id="btnAccountSwitch">Đổi tài khoản</button>
-      </div>
-    </header>
-
-  <!-- ==================== PLAYER WORKSPACE (Game Turbo Only) ==================== -->
-  <main id="workspace-player" class="container">
-    <div id="playerWarnBanner" class="alert-banner alert-warn hidden">
-      <span>⏳ Còn dưới 5 phút chơi hôm nay! Vui lòng lưu tiến trình trận đấu.</span>
-    </div>
-    <div id="playerLockBanner" class="alert-banner alert-danger hidden">
-      <span>🔒 Game Space đang tạm khóa bởi Phụ huynh hoặc đã hết giờ chơi hôm nay.</span>
-      <button class="btn btn-sm btn-ghost" onclick="app.openModal('pinUnlockModal')">Mở bằng PIN</button>
-    </div>
-
-    <!-- Player Sub-Tab: Game Space / Launcher -->
-    <section id="p-tab-space">
-      <div class="sync-bar">
-        <span id="syncStatusText">🔄 Web Demo • Chưa nối máy Android thật (Tự đồng bộ mỗi 5s)</span>
-        <button class="btn btn-sm btn-ghost" id="btnSimInstall">📲 Giả lập máy mới tải game</button>
-      </div>
-      <div class="turbo-hero" id="turboHero">
-        <img id="heroBg" class="turbo-hero-bg" src="assets/game_moba.jpg" alt="Game Art" />
-        <div class="turbo-hero-content">
-          <div>
-            <div class="badge" id="heroGenre">MOBA</div>
-            <h1 class="turbo-game-title" id="heroTitle">Liên Quân Mobile</h1>
-            <div class="turbo-meta">
-              <span id="heroPub">Garena / TiMi</span> · <span id="heroSize">3.8 GB</span> · <span id="heroPkg">com.garena.game.kgvn</span>
-            </div>
-            <div class="turbo-hud-row">
-              <div class="mini-stat"><span>Mode</span><strong id="heroMode">120Hz</strong></div>
-              <div class="mini-stat"><span>Ping</span><strong id="heroPing">18 ms</strong></div>
-              <div class="mini-stat"><span>Temp</span><strong id="heroTemp">38.2°C</strong></div>
-            </div>
-          </div>
-          <div style="display:flex; gap:10px; align-items:center;">
-            <button class="btn-launch" id="btnLaunchHero">▶ TĂNG TỐC &amp; CHƠI</button>
-          </div>
-        </div>
-      </div>
-
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
-        <div style="display:flex; gap:6px; flex-wrap:wrap;" id="genreFilters">
-          <button class="pill active" data-genre="ALL">Tất cả</button>
-          <button class="pill" data-genre="MOBA">MOBA</button>
-          <button class="pill" data-genre="FPS">FPS</button>
-          <button class="pill" data-genre="RPG">RPG</button>
-          <button class="pill" data-genre="Casual">Casual</button>
-        </div>
-        <div style="display:flex; gap:8px;">
-          <button class="btn btn-sm btn-ghost" id="btnScanGames">🔍 Quét Game</button>
-          <button class="btn btn-sm btn-ghost" id="btnAddCustom">+ Thêm Game</button>
-        </div>
-      </div>
-
-      <!-- Horizontal Game Turbo Cover Dock -->
-      <div class="dock-wrap" id="gameDock"></div>
-
-      <!-- Game Turbo Tuning Panel -->
-      <div class="grid-2" style="margin-top:8px;">
-        <div class="card">
-          <h3 style="font-size:15px; margin-bottom:6px;">⚡ Game Turbo Engine</h3>
-          <div class="mode-pills" id="modePills">
-            <div class="mode-pill" data-mode="BatterySaver">🔋<br/><strong>Tiết kiệm</strong></div>
-            <div class="mode-pill" data-mode="Balanced">⚖️<br/><strong>Cân bằng</strong></div>
-            <div class="mode-pill active" data-mode="MaxPerformance">🔥<br/><strong>Wild Boost</strong></div>
-          </div>
-          <div class="toggle-row">
-            <span>Chặn thông báo &amp; Cuộc gọi (DND)</span>
-            <label class="switch"><input type="checkbox" id="chkDnd" checked /><span class="slider"></span></label>
-          </div>
-          <div class="toggle-row">
-            <span>Khóa độ sáng &amp; Khóa xoay màn hình</span>
-            <label class="switch"><input type="checkbox" id="chkLockScreen" checked /><span class="slider"></span></label>
-          </div>
-          <div class="toggle-row" style="border-bottom:none;">
-            <span>Tần số quét mục tiêu</span>
-            <select id="selRefreshRate" class="select">
-              <option value="60">60 Hz</option>
-              <option value="90">90 Hz</option>
-              <option value="120" selected>120 Hz</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3 style="font-size:15px; margin-bottom:10px;">🎯 Công cụ Pro Gaming</h3>
-          <div style="margin-bottom:10px;">
-            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted);">
-              <span>Độ nhạy cảm ứng (Touch Response)</span>
-              <strong id="touchVal" style="color:var(--accent);">90%</strong>
-            </div>
-            <input type="range" id="rngTouch" min="30" max="100" value="90" style="width:100%; accent-color:#06B6D4;" />
-          </div>
-          <div class="toggle-row">
-            <span>Tâm ngắm Crosshair ảo</span>
-            <select id="selCrosshair" class="select">
-              <option value="Off">Tắt</option>
-              <option value="CyanDot" selected>Chấm Cyan</option>
-              <option value="ProCross">Chữ thập Pro</option>
-              <option value="RedRing">Vòng tròn Đỏ</option>
-            </select>
-          </div>
-          <div class="toggle-row" style="border-bottom:none;">
-            <span>Biến đổi giọng nói (Voice Changer)</span>
-            <select id="selVoice" class="select">
-              <option value="Off">Gốc</option>
-              <option value="Robot">Robot</option>
-              <option value="Deep">Trầm (Deep)</option>
-              <option value="Girl">Giọng nữ</option>
-              <option value="Alien">Alien</option>
-            </select>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Player Sub-Tab: Cloud Save -->
-    <section id="p-tab-cloud" class="hidden">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-          <div>
-            <h3>☁️ Sao lưu Save Game Cloud (AES-256)</h3>
-            <p style="font-size:12px; color:var(--muted);">Tự động giữ tối đa 3 phiên bản gần nhất mỗi game.</p>
-          </div>
-          <div style="display:flex; gap:8px;">
-            <select id="selBackupGame" class="select"></select>
-            <button class="btn btn-primary btn-sm" id="btnBackupNow">⬆️ Sao lưu ngay</button>
-          </div>
-        </div>
-        <div id="backupsList" class="table-wrap"></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ==================== GUARDIAN WORKSPACE (Parental Control Only) ==================== -->
-  <main id="workspace-guardian" class="container hidden">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/app_icon.jpg" alt="Logo" />
       <div>
-        <h2 style="font-family:'Chakra Petch',sans-serif;">🛡️ Trung tâm Kiểm soát của Phụ huynh</h2>
-        <p style="font-size:13px; color:var(--muted);">Giám sát &amp; quản lý thời gian chơi của tài khoản <strong>Lê Gia Huy (Player)</strong></p>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-emerald btn-sm" id="btnBonus15">+15 phút thưởng</button>
-        <button class="btn btn-emerald btn-sm" id="btnBonus30">+30 phút thưởng</button>
-        <button class="btn btn-danger btn-sm" id="btnRemoteLockToggle">🔒 Khóa máy từ xa</button>
-        <button class="btn btn-ghost btn-sm" id="btnExportPng">🖼️ Xuất PNG</button>
+        <div class="brand-name">GameSpace Turbo</div>
+        <div class="brand-dev" id="deviceName">Android Device</div>
       </div>
     </div>
+    <button class="pill-btn" onclick="openOverlayNow()">⚡ Thanh bên</button>
+  </header>
 
-    <div id="gTempAlert" class="alert-banner alert-danger hidden">
-      <span>⚠️ CẢNH BÁO NHIỆT ĐỘ: Thiết bị của Player từng vượt 43°C! Nên nhắc nghỉ ngơi.</span>
-    </div>
-
+  <!-- TAB 1: GAME SPACE -->
+  <main class="container" id="tab-games">
     <div class="kpi-grid">
-      <div class="kpi-card"><div class="kpi-label">Đã chơi hôm nay</div><div class="kpi-value" id="gTodayMin">0m</div></div>
-      <div class="kpi-card"><div class="kpi-label">Hạn mức hôm nay</div><div class="kpi-value" id="gLimitMin">120m</div></div>
-      <div class="kpi-card"><div class="kpi-label">Còn lại</div><div class="kpi-value" id="gRemainMin" style="color:var(--emerald);">120m</div></div>
-      <div class="kpi-card"><div class="kpi-label">Nhiệt độ Pin cao nhất</div><div class="kpi-value" id="gMaxTemp">0°C</div></div>
+      <div class="kpi"><div class="kpi-label">Nhiệt độ</div><div class="kpi-val" id="kpiTemp">--°C</div></div>
+      <div class="kpi"><div class="kpi-label">Pin</div><div class="kpi-val ok" id="kpiBatt">--%</div></div>
+      <div class="kpi"><div class="kpi-label">RAM</div><div class="kpi-val" id="kpiRam">--%</div></div>
+      <div class="kpi"><div class="kpi-label">Màn hình</div><div class="kpi-val" id="kpiHz">--Hz</div></div>
     </div>
 
-    <div class="grid-2">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h3 style="font-size:15px;">Cấu hình Giới hạn &amp; Giờ cấm</h3>
-          <label class="switch"><input type="checkbox" id="gEnabled" checked /><span class="slider"></span></label>
-        </div>
-        <div class="form-grid">
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <div>
-              <label style="font-size:11px; color:var(--muted);">Ngày thường (phút)</label>
-              <input type="number" id="gDailyLimit" class="input" style="width:100%;" value="120" />
-            </div>
-            <div>
-              <label style="font-size:11px; color:var(--muted);">Cuối tuần (phút)</label>
-              <input type="number" id="gWeekendLimit" class="input" style="width:100%;" value="180" />
-            </div>
-          </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <div>
-              <label style="font-size:11px; color:var(--muted);">Giờ cấm bắt đầu</label>
-              <input type="time" id="gCurfewStart" class="input" style="width:100%;" value="22:30" />
-            </div>
-            <div>
-              <label style="font-size:11px; color:var(--muted);">Giờ cấm kết thúc</label>
-              <input type="time" id="gCurfewEnd" class="input" style="width:100%;" value="06:00" />
-            </div>
-          </div>
-          <div>
-            <label style="font-size:11px; color:var(--muted);">Đổi mã PIN 6 số (để trống nếu giữ nguyên)</label>
-            <input type="password" id="gNewPin" maxlength="6" class="input" style="width:100%;" placeholder="••••••" />
-          </div>
-          <button class="btn btn-primary" id="btnSaveGuardian">Lưu thiết lập kiểm soát</button>
-        </div>
-
-        <h3 style="font-size:15px; margin:18px 0 10px;">Thống kê thời gian chơi của Player (7 ngày)</h3>
-        <div id="gStatsChart"></div>
+    <div class="ram-card">
+      <div class="ram-head">
+        <span><strong>Bộ nhớ RAM</strong> <span style="color:var(--muted);" id="ramDetail">-- / -- MB</span></span>
+        <span style="color:var(--cyan);font-weight:700;" id="ramPctTxt">--%</span>
       </div>
-
-      <div class="card">
-        <h3 style="font-size:15px; margin-bottom:10px;">Khóa / Mở khóa từng Game cho Player</h3>
-        <div id="gGamesList" style="display:grid; gap:8px;"></div>
+      <div class="bar"><div class="bar-fill" id="ramBar" style="width:0%"></div></div>
+      <div class="quick-row">
+        <button class="qbtn" onclick="doCleanRam()">🧹 Dọn RAM</button>
+        <button class="qbtn" id="btnQuickDnd" onclick="doToggleDnd()">🔕 DND</button>
+        <button class="qbtn" onclick="openOverlayNow()">🎯 Thanh nổi</button>
       </div>
     </div>
+
+    <div class="sec-head">
+      <div class="sec-title">🎮 Game trên máy (<span id="gameCount">0</span>)</div>
+      <div style="display:flex;gap:6px;">
+        <button class="pill-btn" onclick="openAddAppModal()">+ Thêm</button>
+        <button class="pill-btn" onclick="loadGames(true)">↻ Quét</button>
+      </div>
+    </div>
+
+    <div class="filters" id="genreFilters">
+      <button class="chip active" data-g="ALL">Tất cả</button>
+      <button class="chip" data-g="MOBA">MOBA</button>
+      <button class="chip" data-g="FPS">FPS</button>
+      <button class="chip" data-g="RPG">RPG</button>
+      <button class="chip" data-g="Khác">Khác</button>
+    </div>
+
+    <div class="game-list" id="gameList"></div>
   </main>
 
-  <!-- ==================== ADMIN WORKSPACE (Management Only) ==================== -->
-  <main id="workspace-admin" class="container hidden">
-    <div style="margin-bottom:14px;">
-      <h2 style="font-family:'Chakra Petch',sans-serif;">🛠️ Bảng Điều khiển Quản trị Hệ thống (Admin)</h2>
-      <p style="font-size:13px; color:var(--muted);">Chỉ có quyền quản lý danh mục Game, hồ sơ tối ưu, tài khoản người dùng &amp; thông báo FCM.</p>
-    </div>
-
-    <div class="kpi-grid">
-      <div class="kpi-card"><div class="kpi-label">Tổng người dùng</div><div class="kpi-value" id="aUsersCount">0</div></div>
-      <div class="kpi-card"><div class="kpi-label">Game trong Catalog</div><div class="kpi-value" id="aGamesCount">0</div></div>
-      <div class="kpi-card"><div class="kpi-label">Phiên chơi ghi nhận</div><div class="kpi-value" id="aSessionsCount">0</div></div>
-      <div class="kpi-card"><div class="kpi-label">Bản sao lưu Cloud</div><div class="kpi-value" id="aBackupsCount">0</div></div>
-    </div>
-
-    <div class="grid-2" style="margin-bottom:16px;">
-      <div class="card">
-        <h3 style="font-size:15px; margin-bottom:10px;">Thêm Hồ sơ Game mới</h3>
-        <div class="form-grid">
-          <input type="text" id="aPkg" class="input" placeholder="Package ID (vd: com.supercell.brawlstars)" />
-          <input type="text" id="aTitle" class="input" placeholder="Tên Game" />
-          <input type="text" id="aPub" class="input" placeholder="Nhà phát hành" />
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <select id="aGenre" class="select">
-              <option value="MOBA">MOBA</option><option value="FPS">FPS</option><option value="RPG">RPG</option><option value="Casual">Casual</option>
-            </select>
-            <select id="aProfile" class="select">
-              <option value="MaxPerformance">MaxPerformance</option><option value="Balanced">Balanced</option><option value="BatterySaver">BatterySaver</option>
-            </select>
-          </div>
-          <button class="btn btn-primary" id="btnAdminAddGame">+ Thêm vào Catalog</button>
-        </div>
-
-        <h3 style="font-size:15px; margin:18px 0 10px;">Phát hành thông báo cập nhật (FCM)</h3>
-        <div class="form-grid">
-          <input type="text" id="aNotifTitle" class="input" placeholder="Tiêu đề thông báo" />
-          <input type="text" id="aNotifMsg" class="input" placeholder="Nội dung cập nhật..." />
-          <button class="btn btn-emerald" id="btnAdminSendNotif">📢 Gửi thông báo toàn hệ thống</button>
-        </div>
+  <!-- TAB 2: TURBO TOOLS -->
+  <main class="container hidden" id="tab-tools">
+    <div class="card">
+      <h3>⚡ Cấu hình Game Turbo</h3>
+      <div class="perm-row">
+        <span>Tự mở thanh bên nổi khi vào game</span>
+        <input type="checkbox" id="chkAutoOverlay" checked />
       </div>
-
-      <div class="card">
-        <h3 style="font-size:15px; margin-bottom:10px;">Quản lý Tài khoản Người dùng</h3>
-        <div id="aUsersTable" class="table-wrap"></div>
+      <div class="perm-row">
+        <span>Tự bật Không làm phiền (DND)</span>
+        <input type="checkbox" id="chkAutoDnd" checked />
+      </div>
+      <div class="perm-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+        <div style="display:flex;justify-content:space-between;">
+          <span>Âm lượng Game</span><strong id="volVal">--%</strong>
+        </div>
+        <input type="range" id="volRange" min="0" max="100" value="70" oninput="onVolChange(this.value)" />
       </div>
     </div>
 
     <div class="card">
-      <h3 style="font-size:15px; margin-bottom:10px;">Danh mục Game &amp; Hồ sơ Tối ưu</h3>
-      <div id="aGamesTable" class="table-wrap"></div>
+      <h3>🎯 Màu tâm ngắm (Crosshair nổi)</h3>
+      <div class="color-row" id="crosshairColors">
+        <button class="color-dot active" data-c="#22D3EE" style="background:#22D3EE;"></button>
+        <button class="color-dot" data-c="#10B981" style="background:#10B981;"></button>
+        <button class="color-dot" data-c="#EF4444" style="background:#EF4444;"></button>
+        <button class="color-dot" data-c="#FACC15" style="background:#FACC15;"></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🛡️ Quyền hệ thống thật</h3>
+      <div class="perm-row">
+        <span>Thanh nổi cạnh màn hình (Overlay)</span>
+        <button class="badge badge-no" id="permOverlay" onclick="reqOverlay()">Cấp quyền</button>
+      </div>
+      <div class="perm-row">
+        <span>Không làm phiền (DND)</span>
+        <button class="badge badge-no" id="permDnd" onclick="reqDnd()">Cấp quyền</button>
+      </div>
+      <div class="perm-row">
+        <span>Micro (Đổi giọng nói)</span>
+        <button class="badge badge-no" id="permMic" onclick="reqMic()">Cấp quyền</button>
+      </div>
     </div>
   </main>
 
-  <!-- Player-only Bottom Nav -->
-  <nav class="bottom-nav" id="playerBottomNav">
-    <div class="bottom-nav-inner">
-      <button class="nav-item active" data-ptab="space"><span>🎮</span>Game Space</button>
-      <button class="nav-item" data-ptab="cloud"><span>☁️</span>Cloud Save</button>
-      <button class="nav-item" onclick="app.openModal('authModal')"><span>👤</span>Tài khoản</button>
+  <!-- TAB 3: REAL VOICE CHANGER -->
+  <main class="container hidden" id="tab-voice">
+    <div class="card">
+      <h3>🎙️ Đổi giọng nói thời gian thực (DSP)</h3>
+      <div class="voice-grid" id="voiceGrid">
+        <button class="voice-chip active" data-m="normal">🧑 Bình thường</button>
+        <button class="voice-chip" data-m="deep">👹 Trầm (Quái)</button>
+        <button class="voice-chip" data-m="girl">👧 Giọng cao</button>
+        <button class="voice-chip" data-m="chipmunk">🐿️ Sóc chuột</button>
+        <button class="voice-chip" data-m="robot">🤖 Robot</button>
+        <button class="voice-chip" data-m="echo">🔊 Vang (Echo)</button>
+      </div>
+      <button class="btn btn-primary" id="btnVoiceToggle" onclick="toggleVoice()">🎙️ Bật nghe thử Đổi giọng</button>
+      <div class="note">
+        <strong>Lưu ý kỹ thuật Android 10+:</strong> Cắm tai nghe để nghe thử hiệu ứng đổi giọng trực tiếp (tránh hú micro). Do chính sách bảo mật của Android, app bên thứ ba không thể chèn âm thanh trực tiếp vào mic chat của game khác khi máy chưa root.
+      </div>
     </div>
+  </main>
+
+  <!-- TAB 4: ACCOUNT -->
+  <main class="container hidden" id="tab-account">
+    <div class="card">
+      <h3>👤 Tài khoản</h3>
+      <div style="font-size:16px;font-weight:800;" id="accName">-</div>
+      <div style="font-size:13px;color:var(--muted);margin:4px 0 14px;" id="accEmail">-</div>
+      <button class="btn btn-danger" onclick="logoutUser()">Đăng xuất</button>
+    </div>
+    <div class="card">
+      <h3>📱 Thông tin thiết bị</h3>
+      <div class="perm-row"><span>Thiết bị</span><strong id="devModel">-</strong></div>
+      <div class="perm-row"><span>Android</span><strong id="devVer">-</strong></div>
+      <div class="perm-row"><span>Trạng thái sạc</span><strong id="devCharge">-</strong></div>
+    </div>
+  </main>
+
+  <!-- ADD APP MODAL -->
+  <div class="modal-bg hidden" id="addAppModal" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal">
+      <div class="sec-head" style="margin-top:0;">
+        <div class="sec-title">➕ Thêm ứng dụng/game từ máy</div>
+        <button class="pill-btn" onclick="document.getElementById('addAppModal').classList.add('hidden')">Đóng</button>
+      </div>
+      <div class="game-list" id="allAppsList"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bnav">
+    <button class="nav-btn active" data-tab="games" onclick="switchTab('games')"><span>🎮</span>Game</button>
+    <button class="nav-btn" data-tab="tools" onclick="switchTab('tools')"><span>⚡</span>Turbo</button>
+    <button class="nav-btn" data-tab="voice" onclick="switchTab('voice')"><span>🎙️</span>Giọng</button>
+    <button class="nav-btn" data-tab="account" onclick="switchTab('account')"><span>👤</span>Tôi</button>
   </nav>
-  </div> <!-- end .app-frame -->
 
-  <!-- Game Turbo Edge Handle (visible in Player mode) -->
-  <div class="edge-handle" id="edgeHandle" onclick="app.toggleTurboDrawer(true)">›</div>
+  <div id="toast" class="toast hidden"></div>
 
-  <!-- Game Launch Splash Simulation -->
-  <div class="launch-overlay" id="launchOverlay">
-    <img id="launchBg" class="launch-bg" src="assets/game_moba.jpg" alt="" />
-    <div class="launch-box">
-      <div class="turbine"><div class="turbine-inner" id="launchPct">0%</div></div>
-      <div class="launch-step" id="launchStep">Đang khởi tạo Game Turbo...</div>
-      <div class="launch-progress"><span id="launchBar"></span></div>
-      <div style="margin-top:14px; font-size:12px; color:#94A3B8;" id="launchMeta">Dọn RAM · Tối ưu GPU · 120Hz</div>
-    </div>
-  </div>
+  <script>
+    const hasBridge = typeof window.AndroidBridge !== "undefined";
+    let authMode = "login";
+    let allGames = [];
+    let selectedGenre = "ALL";
+    let crosshairColor = "#22D3EE";
+    let dndState = false;
+    let voiceActive = false;
 
-  <!-- Interactive In-Game Simulation Stage -->
-  <div class="ingame-stage" id="ingameStage">
-    <img id="ingameBg" class="ingame-backdrop" src="assets/game_moba.jpg" alt="In Game" />
-    <div class="crosshair CyanDot" id="crosshairEl"></div>
-    <div class="ingame-hud">
-      <span>🎯 <strong id="igTitle">Game</strong></span>
-      <span>FPS: <strong id="igFps" style="color:var(--emerald);">120</strong></span>
-      <span>PING: <strong id="igPing" style="color:var(--accent);">18ms</strong></span>
-      <span>TEMP: <strong id="igTemp">39.2°C</strong></span>
-      <span>⏱ <strong id="igTimer">00:00</strong></span>
-    </div>
-    <button class="btn btn-danger btn-sm ingame-exit" id="btnExitGame">✕ Thoát Game (lưu TG thực)</button>
-  </div>
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.add("hidden"), 2600);
+    }
 
-  <!-- Slide-out Game Turbo Side Drawer -->
-  <div class="turbo-drawer-backdrop" id="turboDrawerBackdrop" onclick="if(event.target===this) app.toggleTurboDrawer(false)">
-    <div class="turbo-drawer">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <strong style="font-family:'Chakra Petch',sans-serif; color:var(--accent); font-size:16px;">⚡ GAME TURBO</strong>
-        <button class="btn btn-sm btn-ghost" onclick="app.toggleTurboDrawer(false)">✕</button>
-      </div>
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; text-align:center; margin-bottom:10px;">
-        <div class="mini-stat"><span>FPS</span><strong id="drFps">120</strong></div>
-        <div class="mini-stat"><span>CPU</span><strong id="drCpu">38%</strong></div>
-        <div class="mini-stat"><span>TEMP</span><strong id="drTemp">39°C</strong></div>
-      </div>
-      <div class="quick-grid">
-        <button class="quick-tile" onclick="app.quickCleanRam()">🧹<br/>Dọn RAM</button>
-        <button class="quick-tile active" id="tileDnd" onclick="app.toggleTile(this, 'DND')">🔕<br/>DND</button>
-        <button class="quick-tile" onclick="app.captureScreenshot()">📸<br/>Chụp MH</button>
-        <button class="quick-tile" onclick="app.toast('🎥 Đang quay màn hình 60fps (mô phỏng Web)')">🎥<br/>Quay MH</button>
-        <button class="quick-tile" onclick="app.cycleCrosshair()">🎯<br/>Crosshair</button>
-        <button class="quick-tile" onclick="app.toast('💬 Cửa sổ nổi Discord')">💬<br/>Discord</button>
-      </div>
-      <div style="margin:8px 0;">
-        <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted);">
-          <span>☀️ Độ sáng màn hình game</span>
-          <span id="drBrightVal">100%</span>
-        </div>
-        <input type="range" id="rngDrawerBright" min="35" max="125" value="100" style="width:100%; accent-color:#06B6D4;" />
-      </div>
-      <div style="font-size:12px; color:var(--muted); margin-top:6px;">Giọng nói: <strong id="drVoice" style="color:var(--text);">Off</strong> · Crosshair: <strong id="drCross" style="color:var(--text);">CyanDot</strong></div>
-    </div>
-  </div>
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("tabRegister").classList.toggle("active", mode === "register");
+      document.getElementById("fieldName").classList.toggle("hidden", mode === "login");
+      document.getElementById("btnAuthSubmit").textContent = mode === "login" ? "Đăng nhập bằng Email" : "Tạo tài khoản Email";
+      document.getElementById("authError").classList.add("hidden");
+    }
 
-  <!-- Auth Modal -->
-  <div class="modal-backdrop" id="authModal">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-        <h3>👤 Chọn / Đăng nhập Tài khoản</h3>
-        <button class="btn btn-sm btn-ghost" onclick="app.closeModal('authModal')">✕</button>
-      </div>
-      <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Mỗi vai trò sẽ mở một giao diện riêng biệt hoàn toàn:</p>
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px;">
-        <button class="btn btn-primary btn-sm" onclick="app.quickLogin('player@gamebooster.vn','123456')">🎮 Player</button>
-        <button class="btn btn-emerald btn-sm" onclick="app.quickLogin('guardian@gamebooster.vn','123456')">🛡️ Phụ huynh</button>
-        <button class="btn btn-ghost btn-sm" style="border-color:var(--amber); color:#FCD34D;" onclick="app.quickLogin('admin@gamebooster.vn','admin123')">🛠️ Admin</button>
-      </div>
-      <div class="form-grid">
-        <input type="email" id="authEmail" class="input" placeholder="Email" value="player@gamebooster.vn" />
-        <input type="password" id="authPassword" class="input" placeholder="Mật khẩu" value="123456" />
-        <button class="btn btn-primary" id="btnAuthLogin">Đăng nhập</button>
-        <button class="btn btn-ghost btn-sm" id="btnAuthLogout">Đăng xuất (Chế độ Player Offline)</button>
-      </div>
-    </div>
-  </div>
+    function showAuthErr(msg) {
+      const e = document.getElementById("authError");
+      e.textContent = msg;
+      e.classList.remove("hidden");
+    }
 
-  <!-- Install Android / iOS Modal -->
-  <div class="modal-backdrop" id="installModal">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-        <h3>📲 Tải &amp; Cài đặt lên Android / iOS</h3>
-        <button class="btn btn-sm btn-ghost" onclick="app.closeModal('installModal')">✕</button>
-      </div>
-      <button id="btnPwaPrompt" class="btn btn-primary hidden" style="width:100%; margin-bottom:10px;">⚡ Cài đặt ngay lên Thiết bị (PWA)</button>
-      <a href="/api/download/android-bundle" class="btn btn-emerald" style="width:100%; text-decoration:none; margin-bottom:12px;">
-        ⬇️ Tải gói Android &amp; iOS Build (.ZIP)
-      </a>
-      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-        Gói <strong>.ZIP</strong> chứa <strong>2 phần đầy đủ</strong>:<br/>
-        • <code>android-native/</code>: Dự án <strong>Android gốc (Kotlin)</strong> dùng <code>PackageManager</code>, <code>ACTION_PACKAGE_ADDED</code> tự đồng bộ game mới, <code>UsageStatsManager</code> đo giờ chơi thực, và <code>TurboOverlayService</code> (thanh nổi thật + DND + RAM + Crosshair + mở game thật).<br/>
-        • <code>www/</code>: Bản Web Companion / PWA để cài nhanh trên Android Chrome &amp; iOS Safari.
-      </p>
-      <div class="card" style="background:#0B1120; font-size:12px; margin-bottom:8px;">
-        <strong>🤖 Android gốc (.APK):</strong> Giải nén → mở thư mục <code>android-native/</code> bằng <strong>Android Studio</strong> → sửa <code>serverBaseUrl</code> thành IP LAN máy tính → <em>Build APK(s)</em>. (Máy này chưa cài JDK/Android SDK nên chưa thể tự biên dịch ra file .apk nhị phân trực tiếp.)
-      </div>
-      <div class="card" style="background:#0B1120; font-size:12px;">
-        <strong>🍎 iOS (Safari):</strong> Apple khóa quyền đọc app khác, overlay nổi và DND hệ thống nên iOS chỉ hỗ trợ cài bản Web Companion (<em>Chia sẻ → Thêm vào MH chính</em>).
-      </div>
-    </div>
-  </div>
+    function submitAuth() {
+      if (!hasBridge) { showAuthErr("Hãy mở trên app Android."); return; }
+      const email = document.getElementById("inpEmail").value;
+      const pass = document.getElementById("inpPass").value;
+      const name = document.getElementById("inpName").value;
+      const raw = authMode === "login"
+        ? AndroidBridge.loginEmail(email, pass)
+        : AndroidBridge.registerEmail(name, email, pass);
+      const res = JSON.parse(raw);
+      if (!res.ok) return showAuthErr(res.error);
+      enterApp(res.user);
+    }
 
-  <!-- Parental PIN Unlock Modal -->
-  <div class="modal-backdrop" id="pinUnlockModal">
-    <div class="modal-box" style="text-align:center;">
-      <div style="font-size:38px;">🔒</div>
-      <h3 style="margin:6px 0;">Mở khóa bằng mã PIN Phụ huynh</h3>
-      <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Mặc định: 123456 (Mở khóa + thêm 15 phút).</p>
-      <input type="password" id="unlockPinInput" maxlength="6" class="input" style="width:180px; text-align:center; font-size:20px; letter-spacing:6px; margin-bottom:12px;" placeholder="••••••" />
-      <br />
-      <button class="btn btn-primary" id="btnUnlockPin">Xác nhận mở khóa</button>
-    </div>
-  </div>
+    function handleGoogleSignIn() {
+      if (!hasBridge) return;
+      const res = JSON.parse(AndroidBridge.startGoogleSignIn());
+      if (!res.ok) showAuthErr(res.error);
+    }
 
-  <!-- Add Custom Game Modal -->
-  <div class="modal-backdrop" id="customGameModal">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-        <h3>➕ Thêm Game vào Game Space</h3>
-        <button class="btn btn-sm btn-ghost" onclick="app.closeModal('customGameModal')">✕</button>
-      </div>
-      <div class="form-grid">
-        <input type="text" id="custTitle" class="input" placeholder="Tên Game" />
-        <input type="text" id="custPkg" class="input" placeholder="Package ID" />
-        <select id="custGenre" class="select">
-          <option value="MOBA">MOBA</option><option value="FPS">FPS</option><option value="RPG">RPG</option><option value="Casual">Casual</option>
-        </select>
-        <button class="btn btn-primary" id="btnSaveCustomGame">Thêm Game</button>
-      </div>
-    </div>
-  </div>
+    function enterApp(user) {
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("accName").textContent = user.name || "Người dùng";
+      document.getElementById("accEmail").textContent = user.email || "";
+      refreshTelemetry();
+      loadGames(false);
+    }
 
-  <!-- Announcements Modal -->
-  <div class="modal-backdrop" id="notifModal">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-        <h3>🔔 Thông báo Hệ thống</h3>
-        <button class="btn btn-sm btn-ghost" onclick="app.closeModal('notifModal')">✕</button>
-      </div>
-      <div id="notifList" style="display:grid; gap:8px;"></div>
-    </div>
-  </div>
+    function logoutUser() {
+      if (hasBridge) AndroidBridge.logout();
+      document.getElementById("authScreen").classList.remove("hidden");
+      document.getElementById("inpPass").value = "";
+    }
 
-  <script src="offline-api.js"></script>
-  <script src="app.js"></script>
+    function switchTab(tab) {
+      ["games", "tools", "voice", "account"].forEach(k => {
+        document.getElementById("tab-" + k).classList.toggle("hidden", k !== tab);
+      });
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      refreshTelemetry();
+    }
+
+    function refreshTelemetry() {
+      if (!hasBridge) return;
+      const t = JSON.parse(AndroidBridge.getTelemetryJson());
+      document.getElementById("deviceName").textContent = t.deviceName;
+      document.getElementById("devModel").textContent = t.deviceName;
+      document.getElementById("devVer").textContent = "Android " + t.androidVersion;
+      document.getElementById("devCharge").textContent = t.charging ? "Đang sạc ⚡" : "Dùng pin";
+
+      const tempEl = document.getElementById("kpiTemp");
+      tempEl.textContent = t.batteryTempC.toFixed(1) + "°C";
+      tempEl.className = "kpi-val " + (t.batteryTempC >= 42 ? "hot" : (t.batteryTempC >= 38 ? "warn" : "ok"));
+
+      document.getElementById("kpiBatt").textContent = t.batteryPct + "%";
+      document.getElementById("kpiRam").textContent = t.ramPct + "%";
+      document.getElementById("kpiHz").textContent = t.refreshRateHz + "Hz";
+      document.getElementById("ramDetail").textContent = t.ramUsedMB + " / " + t.ramTotalMB + " MB";
+      document.getElementById("ramPctTxt").textContent = t.ramPct + "%";
+      document.getElementById("ramBar").style.width = t.ramPct + "%";
+      document.getElementById("volRange").value = t.volumePct;
+      document.getElementById("volVal").textContent = t.volumePct + "%";
+
+      setPermBadge("permOverlay", t.overlayGranted);
+      setPermBadge("permDnd", t.dndGranted);
+      setPermBadge("permMic", t.micGranted);
+
+      voiceActive = t.voiceActive;
+      document.getElementById("btnVoiceToggle").textContent = voiceActive ? "■ Tắt nghe thử Đổi giọng" : "🎙️ Bật nghe thử Đổi giọng";
+    }
+
+    function setPermBadge(id, ok) {
+      const el = document.getElementById(id);
+      el.textContent = ok ? "Đã cấp ✓" : "Cấp quyền";
+      el.className = "badge " + (ok ? "badge-ok" : "badge-no");
+    }
+
+    function loadGames(showMsg) {
+      if (!hasBridge) return;
+      allGames = JSON.parse(AndroidBridge.getInstalledGamesJson());
+      renderGames();
+      if (showMsg) showToast(`Đã quét được ${allGames.length} game thật trên máy`);
+    }
+
+    function renderGames() {
+      const list = document.getElementById("gameList");
+      const filtered = selectedGenre === "ALL" ? allGames : allGames.filter(g => g.genre === selectedGenre);
+      document.getElementById("gameCount").textContent = filtered.length;
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty-box">Chưa phát hiện game nào trong mục này.<br/><br/>Bấm <strong>+ Thêm</strong> để chọn trực tiếp bất kỳ ứng dụng/game nào đã cài trên điện thoại.</div>`;
+        return;
+      }
+      list.innerHTML = filtered.map(g => {
+        const iconHtml = g.icon
+          ? `<img class="game-icon" src="${g.icon}" alt="${g.title}" />`
+          : `<div class="game-icon-fallback">🎮</div>`;
+        return `
+          <div class="game-card">
+            ${iconHtml}
+            <div class="game-info">
+              <div class="game-title">${g.title}</div>
+              <div class="game-meta">${g.genre} · ${g.sizeMB} MB${g.playMinutes > 0 ? " · " + g.playMinutes + "p hôm nay" : ""}</div>
+            </div>
+            <button class="launch-btn" onclick="launchGame('${g.packageName}')">▶ CHƠI</button>
+          </div>`;
+      }).join("");
+    }
+
+    function launchGame(pkg) {
+      const dnd = document.getElementById("chkAutoDnd").checked;
+      const ov = document.getElementById("chkAutoOverlay").checked;
+      const killed = AndroidBridge.boostAndLaunchGame(pkg, dnd, ov, crosshairColor);
+      showToast(`Đã dọn ${killed} tiến trình nền • Đang mở game...`);
+    }
+
+    function doCleanRam() {
+      const killed = AndroidBridge.cleanRam();
+      refreshTelemetry();
+      showToast(`Đã dọn ${killed} tiến trình nền!`);
+    }
+
+    function doToggleDnd() {
+      dndState = !dndState;
+      const ok = AndroidBridge.toggleDnd(dndState);
+      if (ok) {
+        document.getElementById("btnQuickDnd").classList.toggle("active", dndState);
+        showToast(dndState ? "Đã bật Không làm phiền (DND)" : "Đã tắt DND");
+      }
+    }
+
+    function openOverlayNow() {
+      const ok = AndroidBridge.startOverlay("", crosshairColor, true);
+      showToast(ok ? "Đã mở thanh nổi Game Turbo!" : "Hãy cấp quyền hiển thị trên ứng dụng khác!");
+    }
+
+    function onVolChange(v) {
+      document.getElementById("volVal").textContent = v + "%";
+      if (hasBridge) AndroidBridge.setVolumePct(Number(v));
+    }
+
+    function reqOverlay() { AndroidBridge.openOverlayPermission(); }
+    function reqDnd() { AndroidBridge.openDndPermission(); }
+    function reqMic() { AndroidBridge.requestMicPermission(); }
+
+    function toggleVoice() {
+      const res = JSON.parse(AndroidBridge.toggleVoiceChanger(!voiceActive));
+      if (!res.ok) return showToast(res.error);
+      voiceActive = res.active;
+      document.getElementById("btnVoiceToggle").textContent = voiceActive ? "■ Tắt nghe thử Đổi giọng" : "🎙️ Bật nghe thử Đổi giọng";
+      showToast(voiceActive ? "Đang bật đổi giọng thời gian thực!" : "Đã tắt đổi giọng");
+    }
+
+    function openAddAppModal() {
+      const modal = document.getElementById("addAppModal");
+      modal.classList.remove("hidden");
+      const apps = JSON.parse(AndroidBridge.getAllUserAppsJson());
+      const box = document.getElementById("allAppsList");
+      box.innerHTML = apps.map(a => {
+        const iconHtml = a.icon ? `<img class="game-icon" src="${a.icon}" />` : `<div class="game-icon-fallback">📱</div>`;
+        return `
+          <div class="game-card">
+            ${iconHtml}
+            <div class="game-info">
+              <div class="game-title">${a.title}</div>
+              <div class="game-meta">${a.sizeMB} MB</div>
+            </div>
+            <button class="pill-btn" onclick="toggleExtraApp('${a.packageName}', ${a.added})">${a.added ? "Gỡ" : "+ Thêm"}</button>
+          </div>`;
+      }).join("");
+    }
+
+    function toggleExtraApp(pkg, isAdded) {
+      if (isAdded) AndroidBridge.removeCustomGamePackage(pkg);
+      else AndroidBridge.addCustomGamePackage(pkg);
+      loadGames(false);
+      openAddAppModal();
+    }
+
+    document.querySelectorAll("#genreFilters .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#genreFilters .chip").forEach(c => c.classList.remove("active"));
+        btn.classList.add("active");
+        selectedGenre = btn.dataset.g;
+        renderGames();
+      });
+    });
+
+    document.querySelectorAll("#crosshairColors .color-dot").forEach(dot => {
+      dot.addEventListener("click", () => {
+        document.querySelectorAll("#crosshairColors .color-dot").forEach(d => d.classList.remove("active"));
+        dot.classList.add("active");
+        crosshairColor = dot.dataset.c;
+        showToast("Đã đổi màu tâm ngắm!");
+      });
+    });
+
+    document.querySelectorAll("#voiceGrid .voice-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#voiceGrid .voice-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        if (hasBridge) AndroidBridge.setVoiceMode(chip.dataset.m);
+        showToast("Chế độ giọng: " + chip.textContent.trim());
+      });
+    });
+
+    window.onNativeResume = () => {
+      refreshTelemetry();
+      if (!document.getElementById("authScreen").classList.contains("hidden")) return;
+      loadGames(false);
+    };
+
+    // Init
+    (function init() {
+      if (hasBridge) {
+        const cur = AndroidBridge.getCurrentUserJson();
+        if (cur) {
+          try { enterApp(JSON.parse(cur)); } catch (e) {}
+        }
+      }
+      setInterval(() => {
+        if (hasBridge && document.getElementById("authScreen").classList.contains("hidden")) {
+          refreshTelemetry();
+        }
+      }, 3000);
+    })();
+  </script>
 </body>
 </html>

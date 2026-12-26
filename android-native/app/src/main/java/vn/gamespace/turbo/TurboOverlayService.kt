@@ -9,50 +9,45 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.provider.Settings
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 
-/**
- * Real Foreground Service displaying the floating Game Turbo side handle & drawer
- * over any launched game on Android (requires SYSTEM_ALERT_WINDOW).
- * Supports real RAM cleanup, real DND toggle, real battery temp monitoring,
- * real crosshair overlay, and real-time playtime sync to the server.
- */
 class TurboOverlayService : Service() {
 
     private lateinit var wm: WindowManager
     private var handleView: View? = null
     private var panelView: View? = null
     private var crosshairView: View? = null
+    private var statsText: TextView? = null
     private var activePackage: String = ""
+    private var crosshairColor: Int = Color.parseColor("#22D3EE")
     private var startTimeMs: Long = 0L
     private var dndOn: Boolean = false
     private val handler = Handler(Looper.getMainLooper())
 
-    private val syncTick = object : Runnable {
+    private val updateTick = object : Runnable {
         override fun run() {
-            val elapsedSec = (System.currentTimeMillis() - startTimeMs) / 1000L
-            val tempC = UsageTracker.getBatteryTempCelsius(this@TurboOverlayService)
-            val battPct = UsageTracker.getBatteryLevelPct(this@TurboOverlayService)
-            if (activePackage.isNotEmpty()) {
-                CoroutineScope(Dispatchers.IO).launch {
-                    CloudSyncClient.pushLiveSession(activePackage, elapsedSec, tempC, battPct)
-                }
+            statsText?.let { tv ->
+                val tempC = UsageTracker.getBatteryTempCelsius(this@TurboOverlayService)
+                val batt = UsageTracker.getBatteryLevelPct(this@TurboOverlayService)
+                val (usedMB, totalMB) = UsageTracker.getRamInfo(this@TurboOverlayService)
+                val ramPct = if (totalMB > 0) (usedMB * 100 / totalMB) else 0
+                val elapsedMin = (System.currentTimeMillis() - startTimeMs) / 60_000L
+                tv.text = "${tempC}°C  •  🔋 ${batt}%  •  RAM ${ramPct}%  •  ${elapsedMin}p"
             }
-            handler.postDelayed(this, 10_000L) // real-time sync every 10s
+            handler.postDelayed(this, 3000L)
         }
     }
 
@@ -65,16 +60,23 @@ class TurboOverlayService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        activePackage = intent?.getStringExtra("packageName") ?: ""
-        startTimeMs = System.currentTimeMillis()
+        activePackage = intent?.getStringExtra("packageName") ?: activePackage
+        val colorHex = intent?.getStringExtra("crosshairColor")
+        if (!colorHex.isNullOrBlank()) {
+            try { crosshairColor = Color.parseColor(colorHex) } catch (_: Exception) {}
+        }
+        if (startTimeMs == 0L) startTimeMs = System.currentTimeMillis()
         showEdgeHandle()
-        handler.removeCallbacks(syncTick)
-        handler.postDelayed(syncTick, 10_000L)
+        if (intent?.getBooleanExtra("openPanel", false) == true) {
+            togglePanel(forceOpen = true)
+        }
+        handler.removeCallbacks(updateTick)
+        handler.post(updateTick)
         return START_STICKY
     }
 
     override fun onDestroy() {
-        handler.removeCallbacks(syncTick)
+        handler.removeCallbacks(updateTick)
         removeViewSafe(handleView)
         removeViewSafe(panelView)
         removeViewSafe(crosshairView)
@@ -86,16 +88,22 @@ class TurboOverlayService : Service() {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
 
+    private fun pillBg(fillHex: String, strokeHex: String, radiusPx: Float): GradientDrawable =
+        GradientDrawable().apply {
+            setColor(Color.parseColor(fillHex))
+            setStroke(2, Color.parseColor(strokeHex))
+            cornerRadius = radiusPx
+        }
+
     private fun showEdgeHandle() {
         if (handleView != null || !Settings.canDrawOverlays(this)) return
         val handle = TextView(this).apply {
-            text = "›"
-            textSize = 22f
-            setTextColor(Color.parseColor("#041016"))
-            setBackgroundColor(Color.parseColor("#22D3EE"))
+            text = "⚡"
+            textSize = 18f
+            setTextColor(Color.parseColor("#22D3EE"))
+            background = pillBg("#E6060A12", "#22D3EE", 28f)
             gravity = Gravity.CENTER
-            setPadding(12, 36, 12, 36)
-            setOnClickListener { togglePanel() }
+            setPadding(16, 34, 18, 34)
         }
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -105,53 +113,100 @@ class TurboOverlayService : Service() {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            y = -120
+        }
+
+        var initialY = 0
+        var initialTouchY = 0f
+        var moved = false
+        handle.setOnTouchListener { _, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    initialY = params.y
+                    initialTouchY = event.rawY
+                    moved = false
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dy = (event.rawY - initialTouchY).toInt()
+                    if (kotlin.math.abs(dy) > 10) moved = true
+                    params.y = initialY + dy
+                    try { wm.updateViewLayout(handle, params) } catch (_: Exception) {}
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (!moved) togglePanel()
+                    true
+                }
+                else -> false
+            }
         }
         wm.addView(handle, params)
         handleView = handle
     }
 
-    private fun togglePanel() {
-        if (panelView != null) {
+    private fun styledActionButton(label: String, strokeHex: String, onClick: () -> Unit): Button {
+        return Button(this).apply {
+            text = label
+            textSize = 13f
+            isAllCaps = false
+            setTextColor(Color.parseColor("#F8FAFC"))
+            background = pillBg("#CC111A2E", strokeHex, 20f)
+            setPadding(24, 14, 24, 14)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = 10 }
+            setOnClickListener { onClick() }
+        }
+    }
+
+    private fun togglePanel(forceOpen: Boolean = false) {
+        if (panelView != null && !forceOpen) {
             removeViewSafe(panelView)
             panelView = null
+            statsText = null
             return
         }
-        val tempC = UsageTracker.getBatteryTempCelsius(this)
-        val elapsedMin = (System.currentTimeMillis() - startTimeMs) / 60_000L
+        if (panelView != null) return
 
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#EE0B1120"))
-            setPadding(36, 36, 36, 36)
+            background = pillBg("#F2070C17", "#22D3EE", 32f)
+            setPadding(30, 26, 30, 26)
+            minimumWidth = 520
+
             addView(TextView(context).apply {
-                text = "⚡ GAME TURBO  •  ${tempC}°C  •  ${elapsedMin}m"
+                text = "⚡ GAME TURBO HUD"
                 setTextColor(Color.parseColor("#22D3EE"))
                 textSize = 15f
+                setPadding(0, 0, 0, 6)
             })
-            addView(Button(context).apply {
-                text = "🧹 Dọn RAM nền (Real)"
-                setOnClickListener { cleanBackgroundRam() }
+
+            statsText = TextView(context).apply {
+                setTextColor(Color.parseColor("#94A3B8"))
+                textSize = 12f
+                setPadding(0, 0, 0, 18)
+            }
+            addView(statsText)
+
+            addView(styledActionButton("🧹 Dọn RAM nền ngay", "#06B6D4") { cleanBackgroundRam() })
+            addView(styledActionButton("🔕 Bật / Tắt Không làm phiền (DND)", "#8B5CF6") { toggleRealDnd() })
+            addView(styledActionButton("🎯 Bật / Tắt Tâm ngắm (Crosshair)", "#10B981") { toggleCrosshair() })
+            addView(styledActionButton("🎙️ Đổi giọng: Chuyển chế độ (${VoiceChangerEngine.getMode()})", "#F59E0B") {
+                val modes = listOf("normal", "deep", "girl", "chipmunk", "robot", "echo")
+                val next = modes[(modes.indexOf(VoiceChangerEngine.getMode()) + 1) % modes.size]
+                VoiceChangerEngine.setMode(next)
+                Toast.makeText(this@TurboOverlayService, "Chế độ giọng: $next", Toast.LENGTH_SHORT).show()
             })
-            addView(Button(context).apply {
-                text = "🔕 Bật / Tắt Không làm phiền (DND)"
-                setOnClickListener { toggleRealDnd() }
+            addView(styledActionButton("✕ Thu gọn thanh bên", "#475569") {
+                removeViewSafe(panelView)
+                panelView = null
+                statsText = null
             })
-            addView(Button(context).apply {
-                text = "🎯 Bật / Tắt Tâm ngắm (Crosshair)"
-                setOnClickListener { toggleCrosshair() }
-            })
-            addView(Button(context).apply {
-                text = "✕ Đóng thanh bên"
-                setOnClickListener {
-                    removeViewSafe(panelView)
-                    panelView = null
-                }
-            })
-            addView(Button(context).apply {
-                text = "■ Dừng Game Turbo Overlay"
-                setOnClickListener { stopSelf() }
-            })
+            addView(styledActionButton("■ Tắt Game Turbo Overlay", "#EF4444") { stopSelf() })
         }
+
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -164,13 +219,13 @@ class TurboOverlayService : Service() {
         }
         wm.addView(box, params)
         panelView = box
+        handler.post(updateTick)
     }
 
     private fun cleanBackgroundRam() {
         val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-        val pm = packageManager
         var killed = 0
-        for (app in pm.getInstalledApplications(0)) {
+        for (app in packageManager.getInstalledApplications(0)) {
             if (app.packageName != packageName && app.packageName != activePackage) {
                 try {
                     am.killBackgroundProcesses(app.packageName)
@@ -178,7 +233,7 @@ class TurboOverlayService : Service() {
                 } catch (_: Exception) {}
             }
         }
-        Toast.makeText(this, "Đã yêu cầu dọn $killed tiến trình nền!", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Đã dọn $killed tiến trình chạy nền!", Toast.LENGTH_SHORT).show()
     }
 
     private fun toggleRealDnd() {
@@ -203,9 +258,9 @@ class TurboOverlayService : Service() {
             return
         }
         val dot = TextView(this).apply {
-            text = "＋"
-            textSize = 24f
-            setTextColor(Color.parseColor("#22D3EE"))
+            text = "✛"
+            textSize = 26f
+            setTextColor(crosshairColor)
         }
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -213,9 +268,7 @@ class TurboOverlayService : Service() {
             overlayType(),
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
             PixelFormat.TRANSLUCENT
-        ).apply {
-            gravity = Gravity.CENTER
-        }
+        ).apply { gravity = Gravity.CENTER }
         wm.addView(dot, params)
         crosshairView = dot
     }
@@ -236,7 +289,7 @@ class TurboOverlayService : Service() {
             Notification.Builder(this, channelId) else @Suppress("DEPRECATION") Notification.Builder(this)
         return builder
             .setContentTitle("GameSpace Turbo đang hoạt động")
-            .setContentText("Thanh nổi Game Turbo & đồng bộ thời gian chơi trực tiếp")
+            .setContentText("Thanh nổi cạnh màn hình • Nhiệt độ & RAM thời gian thực")
             .setSmallIcon(android.R.drawable.ic_media_play)
             .build()
     }
