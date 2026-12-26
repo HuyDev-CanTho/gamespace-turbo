@@ -7,9 +7,7 @@
 <p><em>Quét game tự động · Tối ưu trước giờ vào trận · Thanh nổi Game Turbo cạnh màn hình · Hoạt động độc lập 100% không cần server</em></p>
 
 <p>
-  <a href="https://github.com/HuyDev-CanTho/gamespace-turbo/actions/workflows/build-android.yml">
-    <img src="https://github.com/HuyDev-CanTho/gamespace-turbo/actions/workflows/build-android.yml/badge.svg" alt="Build Android APK" />
-  </a>
+  <img src="https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?style=flat-square&amp;logo=githubactions&amp;logoColor=white" alt="GitHub Actions" />
   <img src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&amp;logo=android&amp;logoColor=white" alt="Android 7.0+" />
   <img src="https://img.shields.io/badge/Kotlin-1.9.24-7F52FF?style=flat-square&amp;logo=kotlin&amp;logoColor=white" alt="Kotlin 1.9.24" />
   <img src="https://img.shields.io/badge/Mode-Offline--First-06B6D4?style=flat-square" alt="Offline-First" />
