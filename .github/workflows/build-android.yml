@@ -26,12 +26,16 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: Build Debug APK
+      - - name: Build Debug APK
         working-directory: android-native
         run: gradle assembleDebug --stacktrace
+
+      - name: Rename APK
+        working-directory: android-native/app/build/outputs/apk/debug
+        run: mv app-debug.apk GameSpaceTurbo-v1.0.0.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: GameSpaceTurbo-Android-APK
-          path: android-native/app/build/outputs/apk/debug/app-debug.apk
+          path: android-native/app/build/outputs/apk/debug/GameSpaceTurbo-v1.0.0.apk
