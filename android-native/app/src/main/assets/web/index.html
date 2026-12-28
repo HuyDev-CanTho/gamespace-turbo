@@ -6,669 +6,1735 @@
   <title>GameSpace Turbo</title>
   <style>
     :root {
-      --bg: #060A12;
-      --bg-2: #0B1222;
-      --card: rgba(16, 25, 44, 0.88);
-      --border: rgba(34, 211, 238, 0.22);
-      --border-soft: rgba(148, 163, 184, 0.14);
-      --cyan: #22D3EE;
-      --blue: #3B82F6;
-      --violet: #8B5CF6;
-      --green: #10B981;
-      --amber: #F59E0B;
-      --red: #EF4444;
-      --text: #F8FAFC;
-      --muted: #94A3B8;
+      --bg: #0B0C0E;
+      --surface: #121418;
+      --surface-2: #181B21;
+      --line: #23272F;
+      --line-strong: #313641;
+      --text: #F3F4F6;
+      --muted: #8B929E;
+      --accent: #FF5722;
+      --accent-soft: rgba(255, 87, 34, 0.14);
+      --ok: #22C55E;
+      --warn: #F59E0B;
+      --bad: #EF4444;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    body.light {
+      --bg: #F4F5F7;
+      --surface: #FFFFFF;
+      --surface-2: #ECEFF3;
+      --line: #DCE1E8;
+      --line-strong: #C5CDD8;
+      --text: #111827;
+      --muted: #5B6472;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 80% -10%, rgba(34,211,238,0.16), transparent 42%),
-                  radial-gradient(circle at 10% 30%, rgba(139,92,246,0.14), transparent 40%),
-                  var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      overflow-x: hidden;
-      padding-bottom: 84px;
-    }
+    html, body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; overflow-x: hidden; }
+    body { padding-bottom: 76px; transition: background 0.18s, color 0.18s; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
     .hidden { display: none !important; }
+    .num { font-variant-numeric: tabular-nums; font-family: var(--mono); }
+    svg.ico { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 
-    /* Auth Gate */
-    .auth-screen {
-      position: fixed; inset: 0; z-index: 100;
-      display: flex; align-items: center; justify-content: center; padding: 20px;
-      background: radial-gradient(circle at top, #10203D 0%, #060A12 68%);
-      overflow-y: auto;
-    }
-    .auth-card {
-      width: 100%; max-width: 400px;
-      background: rgba(11, 18, 34, 0.94);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 26px 22px;
-      box-shadow: 0 0 40px rgba(34,211,238,0.14);
-    }
-    .auth-logo {
-      width: 72px; height: 72px; border-radius: 18px; display: block; margin: 0 auto 12px;
-      border: 2px solid var(--cyan); box-shadow: 0 0 24px rgba(34,211,238,0.4);
-    }
-    .auth-title { text-align: center; font-size: 22px; font-weight: 800; letter-spacing: 0.6px; color: var(--cyan); }
-    .auth-sub { text-align: center; font-size: 12px; color: var(--muted); margin: 4px 0 18px; }
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #070C17; border-radius: 12px; padding: 4px; margin-bottom: 16px; border: 1px solid var(--border-soft); }
-    .auth-tab { border: none; background: transparent; color: var(--muted); padding: 9px; border-radius: 9px; font-weight: 600; font-size: 13px; }
-    .auth-tab.active { background: linear-gradient(135deg, #0891B2, #2563EB); color: #fff; }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
-    .field input {
-      width: 100%; padding: 12px 14px; border-radius: 12px;
-      border: 1px solid var(--border-soft); background: #070C17; color: var(--text);
-      font-size: 14px; outline: none;
-    }
-    .field input:focus { border-color: var(--cyan); }
-    .btn {
-      width: 100%; padding: 13px; border: none; border-radius: 14px;
-      font-size: 14px; font-weight: 700; cursor: pointer; transition: transform 0.1s;
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: linear-gradient(135deg, #06B6D4, #3B82F6); color: #041016; }
-    .btn-google { background: #fff; color: #111827; margin-top: 10px; }
-    .btn-ghost { background: rgba(30,41,59,0.7); color: var(--text); border: 1px solid var(--border-soft); }
-    .btn-danger { background: rgba(239,68,68,0.18); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.4); }
-    .err-box { background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.4); color: #FCA5A5; padding: 9px 12px; border-radius: 10px; font-size: 12px; margin-bottom: 12px; }
-    .divider { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; color: var(--muted); font-size: 11px; }
-    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border-soft); }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes sweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(220%); } }
+    .pane { animation: fadeUp 0.16s ease-out; }
 
-    /* Top HUD Header */
     .topbar {
       position: sticky; top: 0; z-index: 20;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 16px;
-      background: rgba(6, 10, 18, 0.9);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-soft);
+      padding: 11px 15px; background: var(--surface); border-bottom: 1px solid var(--line);
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand img { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--cyan); }
-    .brand-name { font-size: 16px; font-weight: 800; letter-spacing: 0.4px; }
-    .brand-dev { font-size: 11px; color: var(--cyan); }
-    .pill-btn {
-      border: 1px solid var(--border); background: rgba(34,211,238,0.12); color: var(--cyan);
-      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line-strong); }
+    .brand-t { font-size: 14px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+    .brand-s { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
 
-    .container { padding: 14px 16px; max-width: 680px; margin: 0 auto; }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 13px 14px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; padding: 13px; margin-bottom: 11px; }
+    .ch { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+    .ct { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .sub { font-size: 11px; color: var(--muted); line-height: 1.45; }
 
-    /* Live Telemetry Grid */
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
-    .kpi {
-      background: var(--card); border: 1px solid var(--border-soft);
-      border-radius: 14px; padding: 10px 8px; text-align: center;
-    }
-    .kpi-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
-    .kpi-val { font-size: 16px; font-weight: 800; margin-top: 3px; color: var(--cyan); }
-    .kpi-val.ok { color: var(--green); }
-    .kpi-val.warn { color: var(--amber); }
-    .kpi-val.hot { color: var(--red); }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 11px; }
+    .metric { background: var(--surface); border: 1px solid var(--line); border-radius: 11px; padding: 9px 7px; cursor: pointer; }
+    .mk { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .mv { font-size: 15px; font-weight: 800; margin-top: 3px; }
+    .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); } .acc { color: var(--accent); }
 
-    /* RAM Bar Card */
-    .ram-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 14px; margin-bottom: 14px;
-    }
-    .ram-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; }
-    .bar { height: 8px; background: #0A101E; border-radius: 99px; overflow: hidden; margin-bottom: 12px; }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--violet)); border-radius: 99px; transition: width 0.35s ease; }
-    .quick-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    .qbtn {
-      border: 1px solid var(--border-soft); background: #0D1528; color: var(--text);
-      border-radius: 12px; padding: 10px 6px; font-size: 12px; font-weight: 600; text-align: center;
-    }
-    .qbtn.active { border-color: var(--cyan); background: rgba(34,211,238,0.16); color: var(--cyan); }
+    .meter { position: relative; height: 6px; background: var(--bg); border: 1px solid var(--line); border-radius: 99px; overflow: hidden; margin: 8px 0 11px; }
+    .meter-fill { height: 100%; background: var(--accent); transition: width 0.3s ease; }
+    .meter.sweep::after { content: ""; position: absolute; inset: 0; width: 42%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); animation: sweep 0.65s ease-in-out; }
 
-    /* Section Header & Filter */
-    .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 10px; gap: 8px; }
-    .sec-title { font-size: 15px; font-weight: 800; letter-spacing: 0.3px; }
-    .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .btn {
+      width: 100%; border: 1px solid transparent; border-radius: 9px; padding: 10px 12px;
+      font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-acc { background: var(--accent); color: #fff; }
+    .btn-ghost { background: var(--surface-2); border-color: var(--line-strong); color: var(--text); }
+    .btn-danger { background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.4); color: var(--bad); }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 8px;
+      background: var(--surface-2); border: 1px solid var(--line); color: var(--text); font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .pill.acc { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+    .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .g2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .chip {
-      border: 1px solid var(--border-soft); background: #0D1528; color: var(--muted);
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap;
+      border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+      padding: 6px 11px; border-radius: 8px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer;
     }
-    .chip.active { background: var(--cyan); color: #041016; border-color: var(--cyan); }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 5px; margin: 8px 0 9px; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
 
-    /* Game Cards (REAL ICONS) */
-    .game-list { display: flex; flex-direction: column; gap: 10px; }
-    .game-card {
-      display: flex; align-items: center; gap: 12px;
-      background: var(--card); border: 1px solid var(--border-soft);
-      border-radius: 18px; padding: 12px;
+    .inp {
+      width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 9px;
+      padding: 9px 11px; font-size: 13px; outline: none;
     }
-    .game-icon {
-      width: 54px; height: 54px; border-radius: 14px; object-fit: cover; flex-shrink: 0;
-      background: #0B1222; border: 1px solid var(--border);
-    }
-    .game-icon-fallback {
-      width: 54px; height: 54px; border-radius: 14px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center; font-size: 24px;
-      background: linear-gradient(135deg, #0E1F3A, #1B1638); border: 1px solid var(--border);
-    }
-    .game-info { flex: 1; min-width: 0; }
-    .game-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .game-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .launch-btn {
-      border: none; border-radius: 12px; padding: 10px 14px; font-size: 12px; font-weight: 800;
-      background: linear-gradient(135deg, #06B6D4, #3B82F6); color: #041016; flex-shrink: 0;
-    }
-    .empty-box {
-      text-align: center; padding: 28px 18px;
-      background: var(--card); border: 1px dashed var(--border); border-radius: 18px; color: var(--muted); font-size: 13px;
-    }
+    .inp:focus { border-color: var(--accent); }
+    textarea.inp { min-height: 82px; font-family: var(--mono); font-size: 11px; resize: vertical; }
 
-    /* Tools & Voice Changer */
-    .card {
-      background: var(--card); border: 1px solid var(--border-soft);
-      border-radius: 18px; padding: 15px; margin-bottom: 12px;
-    }
-    .card h3 { font-size: 14px; font-weight: 800; margin-bottom: 10px; color: var(--cyan); }
-    .voice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .voice-chip {
-      padding: 11px 6px; border-radius: 12px; border: 1px solid var(--border-soft);
-      background: #0B1222; color: var(--text); text-align: center; font-size: 12px; font-weight: 600;
-    }
-    .voice-chip.active { border-color: var(--cyan); background: rgba(34,211,238,0.18); color: var(--cyan); }
-    .perm-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border-soft); font-size: 13px; }
-    .perm-row:last-child { border-bottom: none; }
-    .badge { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; }
-    .badge-ok { background: rgba(16,185,129,0.2); color: #6EE7B7; }
-    .badge-no { background: rgba(245,158,11,0.2); color: #FCD34D; }
-    .color-row { display: flex; gap: 10px; }
-    .color-dot { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; }
-    .color-dot.active { border-color: #fff; transform: scale(1.1); }
-    input[type="range"] { width: 100%; accent-color: var(--cyan); }
-    .note { font-size: 11px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+    .glist { display: flex; flex-direction: column; gap: 8px; }
+    .gcard { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; }
+    .gicon { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line); flex-shrink: 0; background: var(--bg); }
+    .gfb { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--accent); flex-shrink: 0; }
+    .ginfo { flex: 1; min-width: 0; }
+    .gtitle { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gmeta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .sqbtn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .sqbtn.fav { color: #F59E0B; border-color: rgba(245,158,11,.5); }
+    .playbtn { border: none; border-radius: 8px; padding: 8px 11px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
 
-    /* Bottom Nav */
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+    .row:last-child { border-bottom: none; }
+    .sw {
+      position: relative; width: 40px; height: 22px; background: var(--bg); border: 1px solid var(--line-strong);
+      border-radius: 99px; cursor: pointer; flex-shrink: 0;
+    }
+    .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform .15s; }
+    .sw.on { background: var(--accent-soft); border-color: var(--accent); }
+    .sw.on::after { transform: translateX(18px); background: var(--accent); }
+
+    .badge { padding: 4px 9px; border-radius: 7px; font-size: 11px; font-weight: 700; border: 1px solid var(--line-strong); background: var(--surface-2); cursor: pointer; white-space: nowrap; }
+    .badge.is-ok { border-color: rgba(34,197,94,.45); background: rgba(34,197,94,.12); color: var(--ok); }
+    .badge.is-no { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+    .tip-item { padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 12px; line-height: 1.45; }
+    .tip-item:last-child { border-bottom: none; }
+    .chart-box { width: 100%; height: 116px; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 6px; }
+    .cdot { width: 26px; height: 26px; border-radius: 7px; border: 2px solid transparent; cursor: pointer; }
+    .cdot.active { border-color: var(--text); transform: scale(1.08); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .empty { background: var(--surface); border: 1px dashed var(--line-strong); border-radius: 12px; padding: 20px 14px; text-align: center; color: var(--muted); font-size: 12px; line-height: 1.5; }
+
     .bnav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      background: rgba(6, 10, 18, 0.96); backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border-soft); padding: 8px 6px 10px;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: var(--surface); border-top: 1px solid var(--line); padding: 7px 4px 9px;
     }
-    .nav-btn {
+    .nbtn {
       border: none; background: transparent; color: var(--muted);
-      font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
     }
-    .nav-btn span { font-size: 18px; }
-    .nav-btn.active { color: var(--cyan); }
+    .nbtn.active { color: var(--accent); }
 
-    /* Modal */
-    .modal-bg {
-      position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,0.72);
-      display: flex; align-items: flex-end; justify-content: center;
+    .modal-bg { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.68); display: flex; align-items: flex-end; justify-content: center; }
+    .modal { width: 100%; max-width: 600px; max-height: 82vh; overflow-y: auto; background: var(--surface); border-top: 1px solid var(--line-strong); border-radius: 16px 16px 0 0; padding: 14px 14px 22px; }
+    .toast { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); z-index: 120; background: var(--surface-2); border: 1px solid var(--accent); color: var(--text); padding: 8px 13px; border-radius: 9px; font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+  
+    .ch-preview { height:68px; background:var(--bg); border:1px solid var(--line); border-radius:9px; display:flex; align-items:center; justify-content:center; margin:6px 0 9px; background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:16px 16px; background-position:center; }
+    .cdot-row { display:flex; gap:8px; margin:6px 0 8px; }
+  
+    /* === GAMING BOOT SPLASH === */
+    @keyframes logoSnap { 0% { opacity:0; transform:scale(.76); } 65% { opacity:1; transform:scale(1.04); } 100% { opacity:1; transform:scale(1); } }
+    @keyframes bootBar { 0% { width:0%; } 100% { width:100%; } }
+    .splash {
+      position:fixed; inset:0; z-index:400; background:var(--bg);
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+      transition:opacity .32s ease, transform .32s ease; cursor:pointer;
     }
-    .modal {
-      width: 100%; max-width: 600px; max-height: 78vh; overflow-y: auto;
-      background: #0B1222; border-top: 1px solid var(--border);
-      border-radius: 22px 22px 0 0; padding: 18px 16px 24px;
+    .splash.done { opacity:0; transform:scale(1.04); pointer-events:none; }
+    .splash img { width:78px; height:78px; border-radius:20px; border:1px solid var(--line-strong); animation:logoSnap .5s cubic-bezier(.2,.9,.3,1.2) forwards; }
+    .splash-t { font-size:19px; font-weight:900; letter-spacing:.14em; text-transform:uppercase; }
+    .splash-sub { font-size:10.5px; color:var(--accent); font-family:var(--mono); letter-spacing:.12em; }
+    .splash-bar { width:180px; height:3px; background:var(--line); border-radius:99px; overflow:hidden; }
+    .splash-bar i { display:block; height:100%; background:var(--accent); animation:bootBar 1.05s cubic-bezier(.4,0,.2,1) forwards; }
+
+    /* === BOOST IGNITION OVERLAY === */
+    .boost-fx {
+      position:fixed; inset:0; z-index:350; background:rgba(11,12,14,.94);
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+      opacity:0; pointer-events:none; transition:opacity .2s ease;
     }
-    .toast {
-      position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%); z-index: 120;
-      background: #0E1F3A; border: 1px solid var(--cyan); color: #F8FAFC;
-      padding: 10px 16px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      box-shadow: 0 8px 28px rgba(0,0,0,0.5); white-space: nowrap;
+    .boost-fx.show { opacity:1; pointer-events:auto; }
+    .ring-wrap { position:relative; width:156px; height:156px; display:flex; align-items:center; justify-content:center; }
+    .ring-wrap svg { transform:rotate(-90deg); }
+    .ring-val { position:absolute; text-align:center; }
+    .ring-num { font-size:28px; font-weight:900; font-family:var(--mono); color:var(--text); }
+    .ring-lbl { font-size:10px; font-weight:700; color:var(--accent); letter-spacing:.1em; text-transform:uppercase; margin-top:2px; }
+    .boost-steps { width:240px; display:flex; flex-direction:column; gap:5px; font-size:11.5px; font-family:var(--mono); }
+    .bstep { color:var(--muted); display:flex; align-items:center; gap:7px; transition:color .18s; }
+    .bstep.on { color:var(--text); font-weight:700; }
+    .bstep i { width:7px; height:7px; border-radius:50%; background:var(--line-strong); display:inline-block; }
+    .bstep.on i { background:var(--ok); }
+
+    /* === FEATURED GAME DECK CAROUSEL === */
+    .deck {
+      display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory;
+      padding:4px 2px 10px; margin-bottom:6px; scrollbar-width:none;
     }
+    .deck::-webkit-scrollbar { display:none; }
+    .dcard {
+      flex:0 0 82%; scroll-snap-align:center;
+      background:linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+      border:1px solid var(--line-strong); border-radius:16px; padding:14px;
+      display:flex; align-items:center; gap:12px;
+      transition:transform .22s ease, border-color .22s ease;
+    }
+    .dcard:active { transform:scale(.97); }
+    .dcard.active { border-color:var(--accent); transform:translateY(-2px); }
+    .dcard img, .dcard .gfb { width:56px; height:56px; border-radius:14px; flex-shrink:0; }
+    .dinfo { flex:1; min-width:0; }
+    .dtag { font-size:9.5px; font-weight:800; color:var(--accent); letter-spacing:.08em; text-transform:uppercase; }
+    .dtitle { font-size:15px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:2px 0; }
+    .dplay {
+      margin-top:7px; border:none; border-radius:9px; padding:8px 14px;
+      background:var(--accent); color:#fff; font-size:11px; font-weight:800; letter-spacing:.06em; cursor:pointer;
+    }
+
+    /* === TOUCH / REACTION TESTER & LIVE DOT === */
+    .live-dot { width:7px; height:7px; border-radius:50%; background:var(--ok); display:inline-block; animation:pulseDot 1.6s infinite; }
+    @keyframes pulseDot { 0%,100% { opacity:1; } 50% { opacity:.3; } }
+    .rx-pad {
+      height:92px; border-radius:11px; border:1px solid var(--line-strong); background:var(--surface-2);
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+      cursor:pointer; user-select:none; font-weight:800; font-size:13px; transition:background .12s;
+    }
+    .rx-pad.wait { background:rgba(245,158,11,.18); border-color:var(--warn); color:var(--warn); }
+    .rx-pad.go { background:rgba(34,197,94,.22); border-color:var(--ok); color:var(--ok); }
+    .touch-pad {
+      height:120px; border-radius:11px; border:1px dashed var(--line-strong); background:var(--bg);
+      position:relative; overflow:hidden; touch-action:none; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:11px;
+    }
+    .tdot { position:absolute; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%; border:2px solid var(--accent); background:var(--accent-soft); pointer-events:none; }
+    .eye-tint { position:fixed; inset:0; z-index:180; pointer-events:none; background:rgba(255,140,40,0); transition:background .2s; }
+  
+    /* === ANTI-SELECTION (NATIVE APP FEEL) === */
+    html, body, *, *::before, *::after {
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
+    input, textarea, select {
+      -webkit-user-select: text !important;
+      user-select: text !important;
+      -webkit-touch-callout: default !important;
+    }
+    img { -webkit-user-drag: none; pointer-events: none; }
+
+    /* === TACTICAL GAMING SURFACE & CHAMFERED HARDWARE SILHOUETTE === */
+    body:not(.light) {
+      background-color: #08090C;
+      background-image:
+        radial-gradient(ellipse 80% 42% at 88% -8%, var(--accent-soft), transparent 62%),
+        linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+      background-attachment: fixed;
+    }
+    .topbar {
+      box-shadow: 0 6px 22px rgba(0,0,0,0.45);
+      border-bottom: 1px solid var(--line-strong);
+    }
+    .card {
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.04);
+      position: relative;
+    }
+    body.light .card { box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+
+    /* Chamfered esports buttons & active cards */
+    .playbtn, .dplay, .btn-acc {
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 14px var(--accent-soft);
+      transition: transform 0.1s cubic-bezier(.2,.9,.3,1.2), filter 0.15s;
+    }
+    .playbtn:active, .dplay:active, .btn-acc:active { transform: scale(0.94); filter: brightness(1.12); }
+
+    .dcard {
+      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+      position: relative; overflow: hidden;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.42);
+    }
+    .dcard::before {
+      content: ""; position: absolute; top: 0; left: -120%; width: 60%; height: 100%;
+      background: linear-gradient(110deg, transparent, rgba(255,255,255,0.09), transparent);
+      transform: skewX(-18deg); pointer-events: none;
+    }
+    .dcard.active {
+      box-shadow: 0 0 0 1px var(--accent), 0 12px 28px rgba(0,0,0,0.5), 0 0 22px var(--accent-soft);
+    }
+    .dcard.active::before { animation: cardSheen 1.2s ease-out; }
+    @keyframes cardSheen { from { left: -80%; } to { left: 160%; } }
+
+    .gcard {
+      transition: transform 0.14s cubic-bezier(.2,.9,.3,1.2), border-color 0.16s, box-shadow 0.16s;
+    }
+    .gcard:active { transform: scale(0.98); border-color: var(--accent); }
+
+    .metric {
+      position: relative; overflow: hidden;
+      transition: transform 0.12s ease, border-color 0.15s;
+    }
+    .metric::after {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0.45;
+    }
+    .metric:active { transform: scale(0.96); border-color: var(--accent); }
+
+    /* Glowing bottom nav indicator bar */
+    .nbtn { position: relative; transition: color 0.15s, transform 0.12s; }
+    .nbtn:active { transform: scale(0.92); }
+    .nbtn.active::before {
+      content: ""; position: absolute; top: -7px; width: 28px; height: 2px;
+      border-radius: 99px; background: var(--accent); box-shadow: 0 0 10px var(--accent);
+    }
+
+    /* Sharper boost speed-lines & glowing ring */
+    @keyframes speedPulse { 0% { opacity: 0.12; transform: scale(0.9); } 50% { opacity: 0.35; transform: scale(1.06); } 100% { opacity: 0.12; transform: scale(0.9); } }
+    .boost-fx {
+      background:
+        radial-gradient(circle at center, var(--accent-soft) 0%, rgba(8,9,12,0.97) 58%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 18px);
+      backdrop-filter: blur(6px);
+    }
+    .boost-fx.show .ring-wrap::before {
+      content: ""; position: absolute; inset: -16px; border-radius: 50%;
+      border: 1px dashed var(--accent); animation: speedPulse 0.9s ease-in-out infinite;
+    }
+    #boostRing { filter: drop-shadow(0 0 10px var(--accent)); }
+
+    /* Tab slide-snap feel */
+    @keyframes tabSnap { from { opacity: 0; transform: translateY(8px) scale(0.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .pane { animation: tabSnap 0.2s cubic-bezier(.2,.9,.3,1); }
+  
+    /* === CONSOLE HERO STAGE & SWITCHER DOCK === */
+    .hud-strip {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:10px;
+      background:var(--surface); border:1px solid var(--line-strong); border-radius:11px; padding:7px 6px;
+    }
+    .hstat { display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; border-right:1px solid var(--line); }
+    .hstat:last-child { border-right:none; }
+    .hk { font-size:9px; font-weight:800; color:var(--muted); letter-spacing:.08em; }
+    .hv { font-size:14px; font-weight:900; }
+
+    @keyframes heroSwap {
+      0% { opacity:.35; transform:scale(.97) translateY(6px); }
+      100% { opacity:1; transform:scale(1) translateY(0); }
+    }
+    .hero-stage {
+      position:relative; overflow:hidden; min-height:218px;
+      background:linear-gradient(155deg, var(--surface-2) 0%, #07080B 100%);
+      border:1px solid var(--line-strong);
+      clip-path:polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+      padding:18px 16px 16px; display:flex; flex-direction:column; justify-content:space-between;
+      box-shadow:0 18px 40px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
+      margin-bottom:10px;
+    }
+    .hero-stage.swap { animation:heroSwap .26s cubic-bezier(.2,.9,.3,1); }
+    .hero-stage::before {
+      content:""; position:absolute; inset:0; pointer-events:none;
+      background:radial-gradient(circle at 86% 18%, var(--accent-soft), transparent 52%);
+    }
+    .hero-stage::after {
+      content:""; position:absolute; top:0; left:0; width:64px; height:2px; background:var(--accent);
+      box-shadow:0 0 12px var(--accent);
+    }
+    .hero-bg-ico {
+      position:absolute; right:-18px; top:-16px; width:165px; height:165px; opacity:.14;
+      filter:blur(10px) saturate(1.4); pointer-events:none; border-radius:36px; object-fit:cover;
+    }
+    .hero-top { position:relative; z-index:2; display:flex; align-items:center; gap:14px; }
+    .hero-ico {
+      width:68px; height:68px; border-radius:16px; object-fit:cover; flex-shrink:0;
+      border:1.5px solid var(--accent); background:var(--bg);
+      box-shadow:0 8px 24px rgba(0,0,0,.55), 0 0 18px var(--accent-soft);
+    }
+    .hero-fb {
+      width:68px; height:68px; border-radius:16px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      font-size:26px; font-weight:900; color:var(--accent);
+      background:linear-gradient(135deg, #161920, #0C0E12);
+      border:1.5px solid var(--accent); box-shadow:0 8px 24px rgba(0,0,0,.55), 0 0 18px var(--accent-soft);
+    }
+    .hero-meta-col { flex:1; min-width:0; }
+    .hero-badge {
+      display:inline-block; font-size:9.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+      color:var(--accent); background:var(--accent-soft); border:1px solid var(--accent);
+      padding:2px 7px; border-radius:4px; margin-bottom:5px;
+    }
+    .hero-title { font-size:20px; font-weight:900; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .hero-stats {
+      position:relative; z-index:2; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:14px 0 12px;
+      padding:9px 10px; background:rgba(0,0,0,.32); border:1px solid rgba(255,255,255,.06); border-radius:9px;
+    }
+    .hs-k { font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; font-weight:700; }
+    .hs-v { font-size:13px; font-weight:800; margin-top:2px; font-family:var(--mono); }
+    .hero-actions { position:relative; z-index:2; display:flex; gap:8px; align-items:center; }
+    .hero-launch {
+      flex:1; border:none; padding:12px 16px; background:var(--accent); color:#fff;
+      font-size:12.5px; font-weight:900; letter-spacing:.09em; text-transform:uppercase; cursor:pointer;
+      clip-path:polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      box-shadow:0 6px 20px var(--accent-soft); transition:transform .1s, filter .15s;
+    }
+    .hero-launch:active { transform:scale(.96); filter:brightness(1.12); }
+
+    .console-bar {
+      background:var(--surface); border:1px solid var(--line); border-radius:11px; padding:9px 11px;
+    }
+    .cbar-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .cbar-actions { display:flex; gap:5px; }
+
+    /* Horizontal Tile Dock */
+    .dock-rail {
+      display:flex; gap:9px; overflow-x:auto; scroll-snap-type:x proximity;
+      padding:4px 2px 6px; scrollbar-width:none;
+    }
+    .dock-rail::-webkit-scrollbar { display:none; }
+    .dtile {
+      flex:0 0 86px; scroll-snap-align:start; cursor:pointer; text-align:center;
+      background:var(--surface); border:1px solid var(--line); border-radius:13px; padding:9px 6px 8px;
+      transition:transform .16s cubic-bezier(.2,.9,.3,1.2), border-color .16s, box-shadow .16s;
+    }
+    .dtile:active { transform:scale(.93); }
+    .dtile.active {
+      border-color:var(--accent); background:var(--surface-2); transform:translateY(-3px);
+      box-shadow:0 8px 20px rgba(0,0,0,.4), 0 0 14px var(--accent-soft);
+    }
+    .dtile img, .dtile .tfb {
+      width:46px; height:46px; border-radius:11px; margin:0 auto 6px; display:flex; align-items:center; justify-content:center;
+      object-fit:cover; background:var(--bg); border:1px solid var(--line-strong); font-weight:900; font-size:17px; color:var(--accent);
+    }
+    .dtile-name { font-size:10.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  
+    /* === HIGH-CRAFT GAMING MOTION EFFECTS === */
+    @keyframes staggerIn {
+      0% { opacity:0; transform:translateY(14px) scale(.97); }
+      100% { opacity:1; transform:translateY(0) scale(1); }
+    }
+    .stagger {
+      opacity:0;
+      animation:staggerIn .36s cubic-bezier(.16,1,.3,1) forwards;
+      animation-delay:calc(var(--d, 0) * 55ms);
+    }
+
+    @keyframes beamMove {
+      0% { transform:translateX(-100%) skewX(-20deg); }
+      100% { transform:translateX(260%) skewX(-20deg); }
+    }
+    @keyframes meterShimmer {
+      0% { background-position:200% 0; }
+      100% { background-position:-200% 0; }
+    }
+    .meter-fill {
+      background:linear-gradient(90deg, var(--accent) 0%, #ff8a65 45%, var(--accent) 100%);
+      background-size:220% 100%;
+      animation:meterShimmer 2.8s linear infinite;
+      box-shadow:0 0 10px var(--accent-soft);
+    }
+
+    /* Animated esports shimmer across active featured deck card */
+    .dcard {
+      position:relative; overflow:hidden; transform-style:preserve-3d;
+      transition:transform .24s cubic-bezier(.16,1,.3,1), border-color .2s, box-shadow .24s;
+    }
+    .dcard::after {
+      content:""; position:absolute; inset:0; width:45%;
+      background:linear-gradient(90deg, transparent, rgba(255,255,255,.11), transparent);
+      transform:translateX(-100%) skewX(-20deg); pointer-events:none;
+    }
+    .dcard.active::after { animation:beamMove 2.6s ease-in-out infinite; }
+    .dcard.active {
+      border-color:var(--accent);
+      box-shadow:0 0 0 1px var(--accent), 0 14px 32px rgba(0,0,0,.52), 0 0 24px var(--accent-soft);
+    }
+
+    /* Dual shockwave pulse on Boost Ignition overlay */
+    @keyframes shockwave {
+      0% { transform:scale(.68); opacity:.75; }
+      100% { transform:scale(1.65); opacity:0; }
+    }
+    @keyframes spinRadar { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+    .boost-fx.show .ring-wrap::after {
+      content:""; position:absolute; inset:-6px; border-radius:50%;
+      border:2px solid var(--accent); animation:shockwave 1.1s cubic-bezier(.16,1,.3,1) infinite;
+      pointer-events:none;
+    }
+    .boost-fx.show .ring-wrap::before {
+      animation:spinRadar 3.2s linear infinite !important;
+      border-style:dashed; border-width:1.5px; opacity:.55;
+    }
+
+    /* Tactile Ripple */
+    .ripple-dot {
+      position:fixed; border-radius:50%; pointer-events:none; z-index:500;
+      width:18px; height:18px; margin:-9px 0 0 -9px;
+      border:1.5px solid var(--accent); background:var(--accent-soft);
+      animation:ripOut .48s cubic-bezier(.16,1,.3,1) forwards;
+    }
+    @keyframes ripOut {
+      from { transform:scale(.4); opacity:.9; }
+      to { transform:scale(3.6); opacity:0; }
+    }
+
+    /* Smooth tab slide-in with spring feel */
+    @keyframes tabSlidePro {
+      0% { opacity:0; transform:translateX(14px) scale(.985); }
+      100% { opacity:1; transform:translateX(0) scale(1); }
+    }
+    .pane { animation:tabSlidePro .26s cubic-bezier(.16,1,.3,1); }
+
+    /* Animated Game List cards entrance */
+    .gcard {
+      animation:staggerIn .28s cubic-bezier(.16,1,.3,1) both;
+      animation-delay:calc(var(--i, 0) * 35ms);
+    }
+    .gcard:hover { border-color:var(--line-strong); transform:translateY(-1px); }
+    .gcard:active { transform:scale(.97); border-color:var(--accent); }
+  
+    /* === FIRST-LAUNCH PERMISSION SETUP === */
+    .po-screen {
+      position: fixed; inset: 0; z-index: 350; background: var(--bg);
+      display: flex; flex-direction: column; align-items: center;
+      padding: 24px 16px 20px; overflow-y: auto;
+      opacity: 1; transform: translateY(0);
+      transition: opacity .28s ease, transform .28s ease;
+    }
+    .po-screen.hidden { display: none; }
+    .po-screen.leaving { opacity: 0; transform: translateY(14px); pointer-events: none; }
+    .po-inner { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 12px; margin: auto 0; }
+    .po-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding-bottom: 4px; }
+    .po-head img { width: 52px; height: 52px; border-radius: 14px; border: 1px solid var(--line-strong); }
+    .po-title { font-size: 18px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
+    .po-sub { font-size: 12px; color: var(--muted); line-height: 1.45; max-width: 340px; }
+    .po-prog { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .po-prog-row { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; margin-bottom: 7px; }
+    .po-prog-row strong { font-family: var(--mono); color: var(--accent); }
+    .po-bar { height: 5px; background: var(--line); border-radius: 99px; overflow: hidden; }
+    .po-bar i { display: block; height: 100%; width: 0%; background: var(--accent); border-radius: 99px; transition: width .35s cubic-bezier(.2,.8,.2,1); }
+    .po-list { display: flex; flex-direction: column; gap: 8px; }
+    .po-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+      padding: 11px 12px; animation: staggerIn .36s cubic-bezier(.2,.8,.2,1) both;
+      animation-delay: calc(var(--i, 0) * 55ms);
+    }
+    .po-item.granted { border-color: rgba(22,163,74,.45); }
+    .po-meta { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .po-ico {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      background: var(--surface-2); border: 1px solid var(--line-strong);
+      display: flex; align-items: center; justify-content: center; color: var(--accent);
+    }
+    .po-item.granted .po-ico { color: #22C55E; border-color: rgba(22,163,74,.4); }
+    .po-ico svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .po-txt { min-width: 0; }
+    .po-name { font-size: 13px; font-weight: 700; color: var(--text); }
+    .po-desc { font-size: 11px; color: var(--muted); line-height: 1.3; margin-top: 1px; }
+    .po-note { font-size: 10.5px; color: var(--muted); text-align: center; line-height: 1.4; }
+    .po-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; padding-top: 4px; }
   </style>
 </head>
 <body>
+  <!-- EYE CARE TINT (Passive CSS Filter) -->
+  <div class="eye-tint" id="eyeTint"></div>
 
-  <!-- AUTH GATE (NO DEMO ACCOUNTS) -->
-  <div class="auth-screen" id="authScreen">
-    <div class="auth-card">
-      <img class="auth-logo" src="assets/app_icon.jpg" alt="GameSpace Turbo" />
-      <div class="auth-title">GAMESPACE TURBO</div>
-      <div class="auth-sub">Đăng nhập để mở khóa Gaming HUD &amp; Thanh nổi</div>
+  <!-- GAMING BOOT SPLASH -->
+  <div class="splash" id="splash" onclick="hideSplash()">
+    <img src="assets/app_icon.png" alt="GameSpace Turbo" />
+    <div class="splash-t">GameSpace Turbo</div>
+    <div class="splash-sub" id="splashLog">INIT HARDWARE ENGINE...</div>
+    <div class="splash-bar"><i></i></div>
+  </div>
 
-      <div class="auth-tabs">
-        <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Đăng nhập</button>
-        <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Đăng ký Email</button>
+  <div class="po-screen hidden" id="permOnboard">
+    <div class="po-inner">
+      <div class="po-head">
+        <img src="assets/app_icon.png" alt="GameSpace Turbo">
+        <div class="po-title">Thiết lập quyền truy cập</div>
+        <div class="po-sub">Cấp các quyền hệ thống Android cần thiết ngay lần đầu mở để bảng thông số nổi, chặn thông báo và thống kê game hoạt động thực tế.</div>
       </div>
-
-      <div id="authError" class="err-box hidden"></div>
-
-      <div class="field hidden" id="fieldName">
-        <label>Tên hiển thị</label>
-        <input id="inpName" type="text" placeholder="Ví dụ: Huy Gamer" />
+      <div class="po-prog">
+        <div class="po-prog-row"><span>Tiến độ cấp quyền</span><strong id="poProgress">0/5</strong></div>
+        <div class="po-bar"><i id="poBar"></i></div>
       </div>
-      <div class="field">
-        <label>Email</label>
-        <input id="inpEmail" type="email" placeholder="ten@gmail.com" autocomplete="email" />
+      <div class="po-list">
+        <div class="po-item" id="poItemOverlay" style="--i:0">
+          <div class="po-meta">
+            <div class="po-ico"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+            <div class="po-txt"><div class="po-name">Hiển thị trên ứng dụng khác</div><div class="po-desc">Mở bảng HUD nổi & tâm ngắm khi chơi game</div></div>
+          </div>
+          <button class="badge is-no" id="poOverlay" onclick="callBridge('openOverlayPermission')">Cấp quyền</button>
+        </div>
+        <div class="po-item" id="poItemDnd" style="--i:1">
+          <div class="po-meta">
+            <div class="po-ico"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><line x1="2" y1="2" x2="22" y2="22"/></svg></div>
+            <div class="po-txt"><div class="po-name">Không làm phiền (DND)</div><div class="po-desc">Chặn thông báo chen ngang trong trận</div></div>
+          </div>
+          <button class="badge is-no" id="poDnd" onclick="callBridge('openDndPermission')">Cấp quyền</button>
+        </div>
+        <div class="po-item" id="poItemUsage" style="--i:2">
+          <div class="po-meta">
+            <div class="po-ico"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <div class="po-txt"><div class="po-name">Thống kê sử dụng</div><div class="po-desc">Ghi lịch sử thời gian chơi & giới hạn phiên</div></div>
+          </div>
+          <button class="badge is-no" id="poUsage" onclick="callBridge('openUsagePermission')">Cấp quyền</button>
+        </div>
+        <div class="po-item" id="poItemWrite" style="--i:3">
+          <div class="po-meta">
+            <div class="po-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg></div>
+            <div class="po-txt"><div class="po-name">Sửa cài đặt hệ thống</div><div class="po-desc">Điều chỉnh độ sáng & khóa xoay tự động</div></div>
+          </div>
+          <button class="badge is-no" id="poWrite" onclick="callBridge('openWriteSettingsPermission')">Cấp quyền</button>
+        </div>
+        <div class="po-item" id="poItemMic" style="--i:4">
+          <div class="po-meta">
+            <div class="po-ico"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></div>
+            <div class="po-txt"><div class="po-name">Micro (Tùy chọn)</div><div class="po-desc">Dùng riêng cho nghe thử DSP cục bộ, không can thiệp game</div></div>
+          </div>
+          <button class="badge is-no" id="poMic" onclick="callBridge('requestMicPermission')">Cấp quyền</button>
+        </div>
       </div>
-      <div class="field">
-        <label>Mật khẩu (tối thiểu 6 ký tự)</label>
-        <input id="inpPass" type="password" placeholder="••••••" />
+      <div class="po-note">Bạn có thể cấp ngay hoặc bỏ qua và bật lại bất kỳ lúc nào trong mục Hệ thống. Không sử dụng quyền root hay ứng dụng thứ 3.</div>
+      <div class="po-actions">
+        <button class="btn btn-danger" id="poExit" onclick="exitAppFromOnboard()">Hủy / Thoát</button>
+        <button class="btn btn-acc" id="poContinue" onclick="dismissPermOnboard()">Đồng ý</button>
       </div>
-
-      <button class="btn btn-primary" id="btnAuthSubmit" onclick="submitAuth()">Đăng nhập bằng Email</button>
-
-      <div class="divider">HOẶC</div>
-      <button class="btn btn-google" onclick="handleGoogleSignIn()">
-        <span>G</span> Tiếp tục với Google
-      </button>
-      <div class="note" style="text-align:center;">Không có tài khoản demo. Dữ liệu xác thực Email được mã hóa SHA-256 trên thiết bị.</div>
     </div>
   </div>
 
-  <!-- TOP BAR -->
+
+  <!-- BOOST IGNITION OVERLAY -->
+  <div class="boost-fx" id="boostFx">
+    <div class="ring-wrap">
+      <svg width="156" height="156" viewBox="0 0 156 156">
+        <circle cx="78" cy="78" r="66" fill="none" stroke="var(--line)" stroke-width="10"/>
+        <circle id="boostRing" cx="78" cy="78" r="66" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="415" stroke-dashoffset="415" style="transition:stroke-dashoffset .75s cubic-bezier(.2,.8,.2,1)"/>
+      </svg>
+      <div class="ring-val">
+        <div class="ring-num" id="boostNum">+0 MB</div>
+        <div class="ring-lbl" id="boostLbl">TURBO BOOST</div>
+      </div>
+    </div>
+    <div class="boost-steps">
+      <div class="bstep" id="bs1"><i></i>Dọn tiến trình nền</div>
+      <div class="bstep" id="bs2"><i></i>Áp dụng hồ sơ thiết lập</div>
+      <div class="bstep" id="bs3"><i></i>Sẵn sàng tối ưu</div>
+    </div>
+  </div>
+
+
   <header class="topbar">
     <div class="brand">
-      <img src="assets/app_icon.jpg" alt="Logo" />
+      <img src="assets/app_icon.png" alt="Logo" />
       <div>
-        <div class="brand-name">GameSpace Turbo</div>
-        <div class="brand-dev" id="deviceName">Android Device</div>
+        <div class="brand-t">GameSpace Turbo</div>
+        <div class="brand-s"><span class="live-dot"></span> <span id="devTop">v1.0.0 • Android</span></div>
       </div>
     </div>
-    <button class="pill-btn" onclick="openOverlayNow()">⚡ Thanh bên</button>
+    <button class="pill acc" onclick="openHud()">
+      <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+      HUD
+    </button>
   </header>
 
-  <!-- TAB 1: GAME SPACE -->
-  <main class="container" id="tab-games">
-    <div class="kpi-grid">
-      <div class="kpi"><div class="kpi-label">Nhiệt độ</div><div class="kpi-val" id="kpiTemp">--°C</div></div>
-      <div class="kpi"><div class="kpi-label">Pin</div><div class="kpi-val ok" id="kpiBatt">--%</div></div>
-      <div class="kpi"><div class="kpi-label">RAM</div><div class="kpi-val" id="kpiRam">--%</div></div>
-      <div class="kpi"><div class="kpi-label">Màn hình</div><div class="kpi-val" id="kpiHz">--Hz</div></div>
+  <!-- TAB 1: GAMES -->
+  <main class="wrap pane" id="tab-games">
+    <div class="metrics">
+      <div class="metric stagger" style="--d:0" onclick="refreshTelemetry()"><div class="mk">RAM</div><div class="mv num" id="kRam">--%</div></div>
+      <div class="metric stagger" style="--d:1" onclick="refreshTelemetry()"><div class="mk">Nhiệt</div><div class="mv num" id="kTemp">--</div></div>
+      <div class="metric stagger" style="--d:2" onclick="runPing()"><div class="mk">Ping</div><div class="mv num" id="kPing">--</div></div>
+      <div class="metric stagger" style="--d:3" onclick="refreshTelemetry()"><div class="mk">Màn</div><div class="mv num" id="kHz">--Hz</div></div>
     </div>
 
-    <div class="ram-card">
-      <div class="ram-head">
-        <span><strong>Bộ nhớ RAM</strong> <span style="color:var(--muted);" id="ramDetail">-- / -- MB</span></span>
-        <span style="color:var(--cyan);font-weight:700;" id="ramPctTxt">--%</span>
+    <div class="card stagger" style="--d:2">
+      <div class="ch">
+        <div class="ct">Kiểm tra trước khi chơi</div>
+        <span class="num sub" id="preStatus">--</span>
       </div>
-      <div class="bar"><div class="bar-fill" id="ramBar" style="width:0%"></div></div>
-      <div class="quick-row">
-        <button class="qbtn" onclick="doCleanRam()">🧹 Dọn RAM</button>
-        <button class="qbtn" id="btnQuickDnd" onclick="doToggleDnd()">🔕 DND</button>
-        <button class="qbtn" onclick="openOverlayNow()">🎯 Thanh nổi</button>
+      <div class="meter" id="ramMeter"><div class="meter-fill" id="ramBar" style="width:0%"></div></div>
+      <div class="g3">
+        <button class="btn btn-ghost ripple" onclick="doCleanRam()">Dọn RAM</button>
+        <button class="btn btn-ghost ripple" id="btnDnd" onclick="doToggleDnd()">DND</button>
+        <button class="btn btn-ghost ripple" onclick="runPing()">Đo Ping</button>
       </div>
     </div>
 
-    <div class="sec-head">
-      <div class="sec-title">🎮 Game trên máy (<span id="gameCount">0</span>)</div>
+    <div class="ch stagger" style="--d:3;margin-top:6px;">
+      <div class="ct">Thư viện game (<span id="gameCount" class="num">0</span>)</div>
       <div style="display:flex;gap:6px;">
-        <button class="pill-btn" onclick="openAddAppModal()">+ Thêm</button>
-        <button class="pill-btn" onclick="loadGames(true)">↻ Quét</button>
+        <button class="pill ripple" onclick="openAddApp()">+ Thêm</button>
+        <button class="pill ripple" onclick="loadGames(true)">Quét</button>
       </div>
     </div>
+
+    <div class="deck stagger" style="--d:4" id="gameDeck"></div>
+
+    <input class="inp" id="searchGame" placeholder="Tìm tên game hoặc package..." oninput="renderGames()" />
 
     <div class="filters" id="genreFilters">
       <button class="chip active" data-g="ALL">Tất cả</button>
+      <button class="chip" data-g="FAV">Yêu thích</button>
       <button class="chip" data-g="MOBA">MOBA</button>
       <button class="chip" data-g="FPS">FPS</button>
       <button class="chip" data-g="RPG">RPG</button>
       <button class="chip" data-g="Khác">Khác</button>
     </div>
 
-    <div class="game-list" id="gameList"></div>
+    <div class="glist" id="gameList"></div>
   </main>
 
-  <!-- TAB 2: TURBO TOOLS -->
-  <main class="container hidden" id="tab-tools">
+  <!-- TAB 2: MONITOR / AI / BENCHMARK / NETWORK -->
+  <main class="wrap pane hidden" id="tab-monitor">
     <div class="card">
-      <h3>⚡ Cấu hình Game Turbo</h3>
-      <div class="perm-row">
-        <span>Tự mở thanh bên nổi khi vào game</span>
-        <input type="checkbox" id="chkAutoOverlay" checked />
+      <div class="ch"><div class="ct">Giám sát phần cứng thật</div><span class="num sub" id="cpuMeta">--</span></div>
+      <div class="g2" style="margin-bottom:8px;">
+        <div class="metric" style="cursor:default"><div class="mk">RAM sử dụng</div><div class="mv num" id="mRam">--</div></div>
+        <div class="metric" style="cursor:default"><div class="mk">CPU Clock</div><div class="mv num" id="mCpu">N/A</div></div>
+        <div class="metric" style="cursor:default"><div class="mk">Pin / Trạng thái</div><div class="mv num" id="mBatt">--</div></div>
+        <div class="metric" style="cursor:default"><div class="mk">Bộ nhớ trống</div><div class="mv num" id="mStor">--</div></div>
       </div>
-      <div class="perm-row">
-        <span>Tự bật Không làm phiền (DND)</span>
-        <input type="checkbox" id="chkAutoDnd" checked />
+      <div class="chart-box" id="perfChart"></div>
+      <div class="sub" style="margin-top:6px;">Không hiển thị số liệu giả: khi Android chặn đọc xung nhịp/nhiệt độ, ứng dụng hiển thị rõ N/A.</div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ct">Trợ lý AI ngoại tuyến</div><button class="pill" onclick="loadAiAdvice()">Phân tích</button></div>
+      <div style="font-size:12.5px;font-weight:700;margin-bottom:4px;" id="aiTier">--</div>
+      <div class="sub" style="margin-bottom:8px;" id="aiSummary">--</div>
+      <div id="aiTips"></div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ct">Benchmark thiết bị</div><button class="pill acc" id="btnBench" onclick="runBenchmark()">Chạy đo</button></div>
+      <div id="benchLatest" class="sub">Chưa có kết quả đo. Nhấn "Chạy đo" để kiểm tra CPU, tốc độ bộ nhớ và độ ổn định thật trên máy.</div>
+      <div id="benchCompare" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ct">Quản lý mạng & Ping</div><span class="num sub" id="netType">--</span></div>
+      <div class="g2" style="margin-bottom:8px;">
+        <select class="inp" id="pingServer" onchange="savePingHost()">
+          <option value="1.1.1.1:443">Cloudflare (1.1.1.1)</option>
+          <option value="8.8.8.8:53">Google DNS (8.8.8.8)</option>
+          <option value="208.67.222.222:53">OpenDNS (208.67.222.222)</option>
+        </select>
+        <button class="btn btn-acc" onclick="runPing()">Đo ping ngay</button>
       </div>
-      <div class="perm-row" style="flex-direction:column;align-items:stretch;gap:8px;">
-        <div style="display:flex;justify-content:space-between;">
-          <span>Âm lượng Game</span><strong id="volVal">--%</strong>
+      <div class="num" style="font-size:12px;" id="pingStats">Chưa đo.</div>
+      <div class="sub" style="margin-top:6px;">Lưu ý: Ứng dụng chỉ đo độ trễ thật và gợi ý khắc phục, không can thiệp nhà mạng hay giả mạo giảm ping.</div>
+    </div>
+  </main>
+
+  <!-- TAB 3: OPTIMIZE / PROFILES / AUDIO / STORAGE / HUD -->
+  <main class="wrap pane hidden" id="tab-optimize">
+    <div class="card">
+      <div class="ct" style="margin-bottom:8px;">Hồ sơ hiệu năng</div>
+      <div class="g4" id="profileModes">
+        <button class="chip active" data-p="gaming">Gaming</button>
+        <button class="chip" data-p="performance">Hiệu năng</button>
+        <button class="chip" data-p="balanced">Cân bằng</button>
+        <button class="chip" data-p="battery">Tiết kiệm</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ct">Âm thanh & Màn hình</div><button class="pill" onclick="callBridge('openSoundSettings')">Cài đặt gốc</button></div>
+      <div class="row" style="flex-direction:column;align-items:stretch;gap:6px;">
+        <div style="display:flex;justify-content:space-between;"><span>Âm lượng media</span><strong class="num" id="volVal">--%</strong></div>
+        <input type="range" id="volRange" min="0" max="100" value="70" oninput="onVol(this.value)" />
+      </div>
+      <div class="row" style="flex-direction:column;align-items:stretch;gap:6px;">
+        <div style="display:flex;justify-content:space-between;"><span>Độ sáng màn hình</span><strong class="num" id="brVal">--%</strong></div>
+        <input type="range" id="brRange" min="5" max="100" value="60" oninput="onBright(this.value)" />
+      </div>
+      <div class="row"><span>Khóa tự xoay màn hình</span><button class="sw" id="swLockRot" onclick="onLockRot()"></button></div>
+      <div class="row"><span>Hiệu ứng âm thanh hệ thống</span><strong class="sub" id="fxSupport">--</strong></div>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <input class="inp" id="audioProfName" placeholder="Tên hồ sơ âm thanh (vd: FPS)" />
+        <button class="pill acc" onclick="saveAudioProfile()">Lưu</button>
+      </div>
+      <div id="audioProfilesList" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ct">Tùy chỉnh HUD nổi</div><button class="pill acc" onclick="openHud()">Mở HUD</button></div>
+      <div class="row"><span>Vị trí cạnh màn hình</span>
+        <div style="display:flex;gap:6px;">
+          <button class="chip" id="hudLeft" onclick="setSetting('hudSide','left')">Trái</button>
+          <button class="chip" id="hudRight" onclick="setSetting('hudSide','right')">Phải</button>
         </div>
-        <input type="range" id="volRange" min="0" max="100" value="70" oninput="onVolChange(this.value)" />
+      </div>
+      <div class="row"><span>Kích thước</span>
+        <div style="display:flex;gap:6px;">
+          <button class="chip" id="hudSm" onclick="setSetting('hudSize','sm')">Nhỏ</button>
+          <button class="chip" id="hudMd" onclick="setSetting('hudSize','md')">Vừa</button>
+          <button class="chip" id="hudLg" onclick="setSetting('hudSize','lg')">Lớn</button>
+        </div>
+      </div>
+      <div class="row"><span>Hiển thị Hz màn hình</span><button class="sw" id="swHz" onclick="togSetting('hudShowHz')"></button></div>
+      <div class="row"><span>Hiển thị RAM %</span><button class="sw" id="swRam" onclick="togSetting('hudShowRam')"></button></div>
+      <div class="row"><span>Hiển thị nhiệt độ</span><button class="sw" id="swTemp" onclick="togSetting('hudShowTemp')"></button></div>
+      <div class="row"><span>Hiển thị pin</span><button class="sw" id="swBatt" onclick="togSetting('hudShowBatt')"></button></div>
+      <div class="row"><span>Hiển thị thời gian phiên</span><button class="sw" id="swTime" onclick="togSetting('hudShowTime')"></button></div>
+      <div class="row"><span>Giữ sáng màn hình khi HUD bật</span><button class="sw" id="swKeepOn" onclick="togSetting('keepScreenOn')"></button></div>
+      <div class="sub" style="margin-top:6px;">Android không root không cho phép đọc FPS trực tiếp của game khác; HUD hiển thị Hz màn hình thật.</div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ct">Tâm ngắm nổi (Crosshair)</div><span class="sub">Overlay thụ động</span></div>
+      <div class="ch-preview" id="chPrev"></div>
+      <div class="g3" id="chStyles">
+        <button class="chip active" data-s="cross" onclick="setSetting('crosshairStyle','cross')">Dấu cộng</button>
+        <button class="chip" data-s="dot" onclick="setSetting('crosshairStyle','dot')">Chấm</button>
+        <button class="chip" data-s="circle" onclick="setSetting('crosshairStyle','circle')">Vòng tròn</button>
+      </div>
+      <div class="cdot-row" id="chColors">
+        <button class="cdot" data-c="#FF5722" style="background:#FF5722" onclick="setSetting('crosshairColor','#FF5722')"></button>
+        <button class="cdot" data-c="#22C55E" style="background:#22C55E" onclick="setSetting('crosshairColor','#22C55E')"></button>
+        <button class="cdot" data-c="#FFFFFF" style="background:#FFFFFF" onclick="setSetting('crosshairColor','#FFFFFF')"></button>
+        <button class="cdot" data-c="#EF4444" style="background:#EF4444" onclick="setSetting('crosshairColor','#EF4444')"></button>
+      </div>
+      <div class="row" style="flex-direction:column;align-items:stretch;gap:4px;">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;"><span>Kích thước</span><strong class="num" id="chSizeV">24dp</strong></div>
+        <input type="range" id="chSizeR" min="14" max="48" value="24" oninput="setSetting('crosshairSize',Number(this.value))" />
+      </div>
+      <div class="row" style="flex-direction:column;align-items:stretch;gap:4px;">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;"><span>Độ mờ</span><strong class="num" id="chOpV">88%</strong></div>
+        <input type="range" id="chOpR" min="25" max="100" value="88" oninput="setSetting('crosshairOpacity',Number(this.value))" />
+      </div>
+      <div class="sub" style="margin-top:4px;">An toàn: chỉ vẽ lớp thụ động trên màn hình, không đọc/sửa file game hay giả lập chạm. Bạn có thể tắt trong HUD bất kỳ lúc nào.</div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ct">Đổi giọng DSP (Nghe thử)</div><button class="badge is-no" id="pMic" onclick="callBridge('requestMicPermission')">Cấp quyền</button></div>
+      <div class="g3" id="voiceModes" style="margin-bottom:8px;">
+        <button class="chip active" data-m="normal" onclick="pickVoice('normal')">Bình thường</button>
+        <button class="chip" data-m="deep" onclick="pickVoice('deep')">Trầm</button>
+        <button class="chip" data-m="girl" onclick="pickVoice('girl')">Cao</button>
+        <button class="chip" data-m="chipmunk" onclick="pickVoice('chipmunk')">Sóc</button>
+        <button class="chip" data-m="robot" onclick="pickVoice('robot')">Robot</button>
+        <button class="chip" data-m="echo" onclick="pickVoice('echo')">Vang</button>
+      </div>
+      <button class="btn btn-acc" id="btnVoice" onclick="toggleVoice()">Bật nghe thử tai nghe</button>
+      <div class="sub" style="margin-top:6px;">Chạy hoàn toàn nội bộ (không chèn vào mic chat của game khác) nên an toàn tuyệt đối chống khóa tài khoản.</div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ct">Kiểm tra màn hình & phản xạ</div><span class="num sub" id="hzLive">Đang đo Hz...</span></div>
+      <div class="rx-pad" id="rxPad" onclick="onReactionTap()">Chạm để bắt đầu test phản xạ (ms)</div>
+      <div class="sub num" style="margin:6px 0 9px;" id="rxBest">Kỷ lục: chưa có</div>
+      <div class="touch-pad" id="touchPad">Chạm nhiều ngón để test cảm ứng đa điểm</div>
+      <div class="row" style="margin-top:8px;">
+        <span>Chế độ dịu mắt (lọc ánh sáng xanh nhẹ)</span>
+        <div style="display:flex;gap:5px;">
+          <button class="chip" id="eyeOff" onclick="setEyeTint(0)">Tắt</button>
+          <button class="chip" id="eyeLow" onclick="setEyeTint(0.08)">Nhẹ</button>
+          <button class="chip" id="eyeWarm" onclick="setEyeTint(0.16)">Ấm</button>
+        </div>
       </div>
     </div>
 
     <div class="card">
-      <h3>🎯 Màu tâm ngắm (Crosshair nổi)</h3>
-      <div class="color-row" id="crosshairColors">
-        <button class="color-dot active" data-c="#22D3EE" style="background:#22D3EE;"></button>
-        <button class="color-dot" data-c="#10B981" style="background:#10B981;"></button>
-        <button class="color-dot" data-c="#EF4444" style="background:#EF4444;"></button>
-        <button class="color-dot" data-c="#FACC15" style="background:#FACC15;"></button>
-      </div>
+      <div class="ch"><div class="ct">Nhật ký tăng tốc gần đây</div></div>
+      <div id="boostLog" class="sub">Chưa có lần tăng tốc nào trong phiên này.</div>
     </div>
 
     <div class="card">
-      <h3>🛡️ Quyền hệ thống thật</h3>
-      <div class="perm-row">
-        <span>Thanh nổi cạnh màn hình (Overlay)</span>
-        <button class="badge badge-no" id="permOverlay" onclick="reqOverlay()">Cấp quyền</button>
-      </div>
-      <div class="perm-row">
-        <span>Không làm phiền (DND)</span>
-        <button class="badge badge-no" id="permDnd" onclick="reqDnd()">Cấp quyền</button>
-      </div>
-      <div class="perm-row">
-        <span>Micro (Đổi giọng nói)</span>
-        <button class="badge badge-no" id="permMic" onclick="reqMic()">Cấp quyền</button>
-      </div>
+      <div class="ch"><div class="ct">Quản lý bộ nhớ</div><button class="pill" onclick="callBridge('openStorageSettings')">Mở Cài đặt</button></div>
+      <div class="num" style="font-size:13px;font-weight:700;" id="storSummary">--</div>
+      <div class="meter"><div class="meter-fill" id="storBar" style="width:0%"></div></div>
+      <div class="sub" id="storAdvice">Đang kiểm tra...</div>
+      <div style="margin-top:8px;"><button class="btn btn-ghost" onclick="callBridge('openAppsSettings')">Hướng dẫn dọn app chạy nền</button></div>
     </div>
   </main>
 
-  <!-- TAB 3: REAL VOICE CHANGER -->
-  <main class="container hidden" id="tab-voice">
+  <!-- TAB 4: HISTORY & TIME LIMITS -->
+  <main class="wrap pane hidden" id="tab-history">
     <div class="card">
-      <h3>🎙️ Đổi giọng nói thời gian thực (DSP)</h3>
-      <div class="voice-grid" id="voiceGrid">
-        <button class="voice-chip active" data-m="normal">🧑 Bình thường</button>
-        <button class="voice-chip" data-m="deep">👹 Trầm (Quái)</button>
-        <button class="voice-chip" data-m="girl">👧 Giọng cao</button>
-        <button class="voice-chip" data-m="chipmunk">🐿️ Sóc chuột</button>
-        <button class="voice-chip" data-m="robot">🤖 Robot</button>
-        <button class="voice-chip" data-m="echo">🔊 Vang (Echo)</button>
+      <div class="ch">
+        <div class="ct">Thống kê thời gian chơi</div>
+        <button class="pill acc" onclick="exportReport()">Xuất báo cáo</button>
       </div>
-      <button class="btn btn-primary" id="btnVoiceToggle" onclick="toggleVoice()">🎙️ Bật nghe thử Đổi giọng</button>
-      <div class="note">
-        <strong>Lưu ý kỹ thuật Android 10+:</strong> Cắm tai nghe để nghe thử hiệu ứng đổi giọng trực tiếp (tránh hú micro). Do chính sách bảo mật của Android, app bên thứ ba không thể chèn âm thanh trực tiếp vào mic chat của game khác khi máy chưa root.
+      <div class="g3" id="histRange" style="margin-bottom:8px;">
+        <button class="chip active" data-r="todayMin">Ngày</button>
+        <button class="chip" data-r="weekMin">7 ngày</button>
+        <button class="chip" data-r="monthMin">30 ngày</button>
       </div>
+      <div class="sub" id="histNotice" style="margin-bottom:8px;"></div>
+      <div class="chart-box" id="histChart"></div>
+      <div style="margin-top:8px;font-size:12px;" id="topGame">Game chơi nhiều nhất: --</div>
+    </div>
+
+    <div class="card">
+      <div class="ct" style="margin-bottom:8px;">Quản lý thời gian & nhắc nghỉ</div>
+      <div class="row"><span>Giới hạn mỗi ngày (phút)</span><input class="inp num" style="width:90px;text-align:center;" id="inpDailyLim" type="number" min="0" max="1440" onchange="setSetting('dailyLimitMin', Number(this.value))" /></div>
+      <div class="row"><span>Nhắc nghỉ mắt mỗi (phút)</span><input class="inp num" style="width:90px;text-align:center;" id="inpBreak" type="number" min="0" max="240" onchange="setSetting('breakEveryMin', Number(this.value))" /></div>
+    </div>
+
+    <div class="card">
+      <div class="ct" style="margin-bottom:7px;">Hẹn giờ sự kiện / nhắc nhiệm vụ</div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <input class="inp" id="tmLabel" placeholder="Tên sự kiện (vd: Boss 20h)" style="flex:1;" />
+        <input class="inp num" id="tmMin" type="number" min="1" max="1440" value="30" style="width:68px;text-align:center;" />
+        <button class="pill acc" onclick="addTimer()">Thêm</button>
+      </div>
+      <div id="timerList" class="sub">Chưa có hẹn giờ nào.</div>
+    </div>
+
+    <div class="card">
+      <div class="ct" style="margin-bottom:6px;">Lịch sử phiên chơi gần đây</div>
+      <div id="sessionList" class="sub">Chưa có phiên nào được ghi nhận.</div>
     </div>
   </main>
 
-  <!-- TAB 4: ACCOUNT -->
-  <main class="container hidden" id="tab-account">
+  <!-- TAB 5: SYSTEM / COMPATIBILITY / THEME / BACKUP -->
+  <main class="wrap pane hidden" id="tab-system">
     <div class="card">
-      <h3>👤 Tài khoản</h3>
-      <div style="font-size:16px;font-weight:800;" id="accName">-</div>
-      <div style="font-size:13px;color:var(--muted);margin:4px 0 14px;" id="accEmail">-</div>
-      <button class="btn btn-danger" onclick="logoutUser()">Đăng xuất</button>
+      <div class="ct" style="margin-bottom:8px;">Giao diện & Màu sắc</div>
+      <div class="row">
+        <span>Chế độ giao diện</span>
+        <div style="display:flex;gap:6px;">
+          <button class="chip" id="thDark" onclick="setSetting('theme','dark')">Tối</button>
+          <button class="chip" id="thLight" onclick="setSetting('theme','light')">Sáng</button>
+        </div>
+      </div>
+      <div class="row">
+        <span>Màu nhấn</span>
+        <div style="display:flex;gap:8px;" id="accentRow">
+          <button class="cdot" data-a="#FF5722" style="background:#FF5722"></button>
+          <button class="cdot" data-a="#16A34A" style="background:#16A34A"></button>
+          <button class="cdot" data-a="#2563EB" style="background:#2563EB"></button>
+          <button class="cdot" data-a="#DC2626" style="background:#DC2626"></button>
+        </div>
+      </div>
     </div>
+
     <div class="card">
-      <h3>📱 Thông tin thiết bị</h3>
-      <div class="perm-row"><span>Thiết bị</span><strong id="devModel">-</strong></div>
-      <div class="perm-row"><span>Android</span><strong id="devVer">-</strong></div>
-      <div class="perm-row"><span>Trạng thái sạc</span><strong id="devCharge">-</strong></div>
+      <div class="ct" style="margin-bottom:6px;">Quyền & Tương thích thiết bị</div>
+      <div class="row"><span>Hiển thị trên ứng dụng khác (HUD)</span><button class="badge is-no" id="pOverlay" onclick="callBridge('openOverlayPermission')">Cấp quyền</button></div>
+      <div class="row"><span>Không làm phiền (DND)</span><button class="badge is-no" id="pDnd" onclick="callBridge('openDndPermission')">Cấp quyền</button></div>
+      <div class="row"><span>Thống kê sử dụng (Usage Stats)</span><button class="badge is-no" id="pUsage" onclick="callBridge('openUsagePermission')">Cấp quyền</button></div>
+      <div class="row"><span>Sửa cài đặt (Sáng & Xoay)</span><button class="badge is-no" id="pWrite" onclick="callBridge('openWriteSettingsPermission')">Cấp quyền</button></div>
+      <div style="margin-top:8px;"><button class="btn btn-ghost" style="width:100%;" onclick="openPermOnboard()">Mở lại màn hình cấp quyền</button></div>
+      <div class="row"><span>Thiết bị</span><strong id="sysDev">--</strong></div>
+      <div class="row"><span>Android / ABI</span><strong class="num" id="sysOs">--</strong></div>
+      <div class="row"><span>Nhân CPU / RAM tổng</span><strong class="num" id="sysHw">--</strong></div>
+    </div>
+
+    <div class="card">
+      <div class="ct" style="margin-bottom:6px;">Tiện ích hệ thống & An toàn tài khoản</div>
+      <div class="tip-item"><strong>Quick Settings Tile:</strong> Kéo thanh thông báo Android → Sửa → kéo <em>GameSpace HUD</em> vào để bật/tắt 1 chạm.</div>
+      <div class="tip-item"><strong>Widget màn hình chính:</strong> Nhấn giữ màn hình chính → Widget → chọn <em>GameSpace Turbo</em> (hiện RAM, nhiệt độ, Dọn RAM).</div>
+      <div class="tip-item"><strong>An toàn chống ban:</strong> 100% API Android gốc, không dùng root/Shizuku/app thứ ba, không đọc bộ nhớ hay chỉnh sửa tệp của bất kỳ game nào.</div>
+    </div>
+
+    <div class="card">
+      <div class="ct" style="margin-bottom:8px;">Sao lưu & Khôi phục dữ liệu</div>
+      <div class="g2" style="margin-bottom:8px;">
+        <button class="btn btn-ghost" onclick="doExportBackup()">Tạo bản sao lưu</button>
+        <button class="btn btn-acc" onclick="doImportBackup()">Khôi phục từ JSON</button>
+      </div>
+      <textarea class="inp" id="backupBox" placeholder="Dữ liệu sao lưu JSON sẽ xuất hiện ở đây..."></textarea>
     </div>
   </main>
 
   <!-- ADD APP MODAL -->
-  <div class="modal-bg hidden" id="addAppModal" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-bg hidden" id="addModal" onclick="if(event.target===this)this.classList.add('hidden')">
     <div class="modal">
-      <div class="sec-head" style="margin-top:0;">
-        <div class="sec-title">➕ Thêm ứng dụng/game từ máy</div>
-        <button class="pill-btn" onclick="document.getElementById('addAppModal').classList.add('hidden')">Đóng</button>
+      <div class="ch"><div class="ct">Thêm ứng dụng từ máy</div><button class="pill" onclick="document.getElementById('addModal').classList.add('hidden')">Đóng</button></div>
+      <div class="glist" id="allAppsList"></div>
+    </div>
+  </div>
+
+  <!-- GAME PROFILE MODAL -->
+  <div class="modal-bg hidden" id="profModal" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal">
+      <div class="ch"><div class="ct" id="profTitle">Hồ sơ game</div><button class="pill" onclick="document.getElementById('profModal').classList.add('hidden')">Đóng</button></div>
+      <div class="row"><span>Tự mở HUD nổi</span><button class="sw" id="pfHud" onclick="this.classList.toggle('on')"></button></div>
+      <div class="row"><span>Tự bật Không làm phiền</span><button class="sw" id="pfDnd" onclick="this.classList.toggle('on')"></button></div>
+      <div class="row"><span>Khóa xoay màn hình</span><button class="sw" id="pfRot" onclick="this.classList.toggle('on')"></button></div>
+      <div class="row" style="flex-direction:column;align-items:stretch;gap:5px;">
+        <div style="display:flex;justify-content:space-between;"><span>Âm lượng riêng (-1 = giữ nguyên)</span><strong class="num" id="pfVolV">Giữ nguyên</strong></div>
+        <input type="range" id="pfVol" min="-1" max="100" value="-1" oninput="document.getElementById('pfVolV').textContent=this.value<0?'Giữ nguyên':this.value+'%'" />
       </div>
-      <div class="game-list" id="allAppsList"></div>
+      <div class="row" style="flex-direction:column;align-items:stretch;gap:5px;">
+        <div style="display:flex;justify-content:space-between;"><span>Độ sáng riêng (-1 = giữ nguyên)</span><strong class="num" id="pfBrV">Giữ nguyên</strong></div>
+        <input type="range" id="pfBr" min="-1" max="100" value="-1" oninput="document.getElementById('pfBrV').textContent=this.value<5?'Giữ nguyên':this.value+'%'" />
+      </div>
+      <div class="row"><span>Giới hạn phút/ngày (0 = mặc định)</span><input class="inp num" id="pfLim" type="number" style="width:86px;text-align:center;" min="0" max="1440" /></div>
+      <div style="margin-top:10px;"><button class="btn btn-acc" onclick="saveProfile()">Lưu hồ sơ</button></div>
     </div>
   </div>
 
   <!-- BOTTOM NAV -->
   <nav class="bnav">
-    <button class="nav-btn active" data-tab="games" onclick="switchTab('games')"><span>🎮</span>Game</button>
-    <button class="nav-btn" data-tab="tools" onclick="switchTab('tools')"><span>⚡</span>Turbo</button>
-    <button class="nav-btn" data-tab="voice" onclick="switchTab('voice')"><span>🎙️</span>Giọng</button>
-    <button class="nav-btn" data-tab="account" onclick="switchTab('account')"><span>👤</span>Tôi</button>
+    <button class="nbtn active" data-tab="games" onclick="switchTab('games')">
+      <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="16" cy="11" r="1"/><circle cx="17.5" cy="13" r="1"/></svg>
+      Game
+    </button>
+    <button class="nbtn" data-tab="monitor" onclick="switchTab('monitor')">
+      <svg class="ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Giám sát
+    </button>
+    <button class="nbtn" data-tab="optimize" onclick="switchTab('optimize')">
+      <svg class="ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Tối ưu
+    </button>
+    <button class="nbtn" data-tab="history" onclick="switchTab('history')">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      Lịch sử
+    </button>
+    <button class="nbtn" data-tab="system" onclick="switchTab('system')">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Hệ thống
+    </button>
   </nav>
 
-  <div id="toast" class="toast hidden"></div>
+  <div class="toast hidden" id="toast"></div>
 
   <script>
-    const hasBridge = typeof window.AndroidBridge !== "undefined";
-    let authMode = "login";
-    let allGames = [];
-    let selectedGenre = "ALL";
-    let crosshairColor = "#22D3EE";
-    let dndState = false;
-    let voiceActive = false;
+    const hasB = () => typeof window.AndroidBridge !== "undefined";
+    const callBridge = (fn, ...args) => hasB() && typeof AndroidBridge[fn] === "function" ? AndroidBridge[fn](...args) : null;
+    const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 
-    function showToast(msg) {
+    let games = [];
+    let genre = "ALL";
+    let histRange = "todayMin";
+    let editingPkg = "";
+    let dndOn = false;
+    let perfSamples = [];
+    let pingHistory = [];
+    let settings = {
+      activeProfile: "gaming", theme: "dark", accent: "#FF5722",
+      autoOverlay: true, autoDnd: true, keepScreenOn: true,
+      hudSide: "left", hudSize: "md", hudShowHz: true, hudShowRam: true, hudShowTemp: true, hudShowBatt: true, hudShowTime: true,
+      dailyLimitMin: 180, breakEveryMin: 45, pingHost: "1.1.1.1", pingPort: 443, onboardingPermsDone: false
+    };
+
+
+    // Disable text selection & long-press menu outside input/textarea
+    document.addEventListener("contextmenu", e => {
+      if (!["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)) e.preventDefault();
+    });
+    document.addEventListener("selectstart", e => {
+      if (!["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)) e.preventDefault();
+    });
+    document.addEventListener("dragstart", e => e.preventDefault());
+
+    // Subtle pure-offline Web Audio tactile gaming SFX (no external files)
+    let _ac = null;
+    function sfx(freq, dur, vol) {
+      try {
+        if (!_ac) _ac = new (window.AudioContext || window.webkitAudioContext)();
+        if (_ac.state === "suspended") _ac.resume();
+        const o = _ac.createOscillator(), g = _ac.createGain();
+        o.type = "triangle"; o.frequency.setValueAtTime(freq, _ac.currentTime);
+        g.gain.setValueAtTime(vol || 0.04, _ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, _ac.currentTime + (dur || 0.06));
+        o.connect(g); g.connect(_ac.destination); o.start(); o.stop(_ac.currentTime + (dur || 0.06));
+      } catch (e) {}
+    }
+
+    function toast(msg) {
       const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.remove("hidden");
+      t.textContent = msg; t.classList.remove("hidden");
       clearTimeout(window._tt);
       window._tt = setTimeout(() => t.classList.add("hidden"), 2600);
     }
 
-    function switchAuthTab(mode) {
-      authMode = mode;
-      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
-      document.getElementById("tabRegister").classList.toggle("active", mode === "register");
-      document.getElementById("fieldName").classList.toggle("hidden", mode === "login");
-      document.getElementById("btnAuthSubmit").textContent = mode === "login" ? "Đăng nhập bằng Email" : "Tạo tài khoản Email";
-      document.getElementById("authError").classList.add("hidden");
-    }
-
-    function showAuthErr(msg) {
-      const e = document.getElementById("authError");
-      e.textContent = msg;
-      e.classList.remove("hidden");
-    }
-
-    function submitAuth() {
-      if (!hasBridge) { showAuthErr("Hãy mở trên app Android."); return; }
-      const email = document.getElementById("inpEmail").value;
-      const pass = document.getElementById("inpPass").value;
-      const name = document.getElementById("inpName").value;
-      const raw = authMode === "login"
-        ? AndroidBridge.loginEmail(email, pass)
-        : AndroidBridge.registerEmail(name, email, pass);
-      const res = JSON.parse(raw);
-      if (!res.ok) return showAuthErr(res.error);
-      enterApp(res.user);
-    }
-
-    function handleGoogleSignIn() {
-      if (!hasBridge) return;
-      const res = JSON.parse(AndroidBridge.startGoogleSignIn());
-      if (!res.ok) showAuthErr(res.error);
-    }
-
-    function enterApp(user) {
-      document.getElementById("authScreen").classList.add("hidden");
-      document.getElementById("accName").textContent = user.name || "Người dùng";
-      document.getElementById("accEmail").textContent = user.email || "";
-      refreshTelemetry();
-      loadGames(false);
-    }
-
-    function logoutUser() {
-      if (hasBridge) AndroidBridge.logout();
-      document.getElementById("authScreen").classList.remove("hidden");
-      document.getElementById("inpPass").value = "";
-    }
-
     function switchTab(tab) {
-      ["games", "tools", "voice", "account"].forEach(k => {
+      sfx(520, 0.04, 0.022);
+      ["games","monitor","optimize","history","system"].forEach(k => {
         document.getElementById("tab-" + k).classList.toggle("hidden", k !== tab);
       });
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      refreshTelemetry();
+      document.querySelectorAll(".nbtn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      if (tab === "monitor") { refreshTelemetry(); loadAiAdvice(); renderBenchmarks(); }
+      if (tab === "history") { renderHistory(); renderSessions(); renderTimers(); }
+      if (tab === "optimize") { renderAudioProfiles(); measureLiveHz(); renderBoostLog(); }
     }
+
+
+    let voiceOn = false;
+    function renderChPreview() {
+      const box = document.getElementById("chPrev"); if (!box) return;
+      const sz = Math.max(14, Math.min(48, settings.crosshairSize || 24));
+      const c = settings.crosshairColor || "#FF5722";
+      const op = (settings.crosshairOpacity || 88) / 100;
+      const st = settings.crosshairStyle || "cross";
+      let g = "";
+      if (st === "dot") g = `<circle cx="24" cy="24" r="${Math.max(3, sz*0.16)}" fill="${c}"/>`;
+      else if (st === "circle") g = `<circle cx="24" cy="24" r="${sz*0.4}" stroke="${c}" stroke-width="2.5" fill="none"/><circle cx="24" cy="24" r="2" fill="${c}"/>`;
+      else { const r = sz*0.44, gap = r*0.3; g = `<line x1="${24-r}" y1="24" x2="${24-gap}" y2="24" stroke="${c}" stroke-width="2.5"/><line x1="${24+gap}" y1="24" x2="${24+r}" y2="24" stroke="${c}" stroke-width="2.5"/><line x1="24" y1="${24-r}" x2="24" y2="${24-gap}" stroke="${c}" stroke-width="2.5"/><line x1="24" y1="${24+gap}" x2="24" y2="${24+r}" stroke="${c}" stroke-width="2.5"/><circle cx="24" cy="24" r="1.8" fill="${c}"/>`; }
+      box.innerHTML = `<svg width="48" height="48" viewBox="0 0 48 48" style="opacity:${op}">${g}</svg>`;
+      document.getElementById("chSizeR").value = sz; document.getElementById("chSizeV").textContent = sz + "dp";
+      document.getElementById("chOpR").value = settings.crosshairOpacity || 88; document.getElementById("chOpV").textContent = (settings.crosshairOpacity || 88) + "%";
+      document.querySelectorAll("#chStyles .chip").forEach(b => b.classList.toggle("active", b.dataset.s === st));
+      document.querySelectorAll("#chColors .cdot").forEach(b => b.classList.toggle("active", b.dataset.c === c));
+    }
+    function pickVoice(m) {
+      callBridge("setVoiceMode", m);
+      document.querySelectorAll("#voiceModes .chip").forEach(b => b.classList.toggle("active", b.dataset.m === m));
+      toast("Chế độ giọng: " + m.toUpperCase());
+    }
+    function toggleVoice() {
+      const r = JSON.parse(callBridge("toggleVoiceChanger", !voiceOn) || "{}");
+      if (!r.ok) return toast(r.error || "Không bật được Micro");
+      voiceOn = !!r.active;
+      document.getElementById("btnVoice").textContent = voiceOn ? "Tắt nghe thử tai nghe" : "Bật nghe thử tai nghe";
+    }
+    function addTimer() {
+      const label = document.getElementById("tmLabel").value.trim();
+      const mins = Number(document.getElementById("tmMin").value);
+      if (!label || mins < 1) return toast("Nhập tên sự kiện và số phút");
+      const list = JSON.parse(callBridge("getTimersJson") || "[]");
+      list.push({ id: Date.now(), label, endAt: Date.now() + mins * 60000, done: false });
+      callBridge("saveTimersJson", JSON.stringify(list));
+      document.getElementById("tmLabel").value = "";
+      renderTimers(); toast("Đã thêm hẹn giờ: " + label);
+    }
+    function delTimer(id) {
+      const list = JSON.parse(callBridge("getTimersJson") || "[]").filter(t => t.id !== id);
+      callBridge("saveTimersJson", JSON.stringify(list)); renderTimers();
+    }
+    function renderTimers() {
+      const box = document.getElementById("timerList"); if (!box) return;
+      const list = JSON.parse(callBridge("getTimersJson") || "[]");
+      if (!list.length) { box.textContent = "Chưa có hẹn giờ nào."; return; }
+      let changed = false;
+      const now = Date.now();
+      box.innerHTML = list.map(t => {
+        const leftSec = Math.max(0, Math.round((t.endAt - now) / 1000));
+        if (leftSec === 0 && !t.done) { t.done = true; changed = true; callBridge("notifyTimerDone", t.label); toast("Hết giờ: " + t.label); }
+        const mm = Math.floor(leftSec / 60), ss = String(leftSec % 60).padStart(2, "0");
+        return `<div class="row"><span>${esc(t.label)}</span><div style="display:flex;gap:6px;align-items:center;"><strong class="num ${t.done ? "ok" : "acc"}">${t.done ? "Xong" : mm + ":" + ss}</strong><button class="pill" onclick="delTimer(${t.id})">Xóa</button></div></div>`;
+      }).join("");
+      if (changed) callBridge("saveTimersJson", JSON.stringify(list));
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle("light", settings.theme === "light");
+      document.documentElement.style.setProperty("--accent", settings.accent || "#FF5722");
+      document.documentElement.style.setProperty("--accent-soft", (settings.accent || "#FF5722") + "24");
+      document.getElementById("thDark").classList.toggle("active", settings.theme !== "light");
+      document.getElementById("thLight").classList.toggle("active", settings.theme === "light");
+      document.querySelectorAll("#accentRow .cdot").forEach(d => d.classList.toggle("active", d.dataset.a === settings.accent));
+      document.querySelectorAll("#profileModes .chip").forEach(c => c.classList.toggle("active", c.dataset.p === settings.activeProfile));
+      document.getElementById("hudLeft").classList.toggle("active", settings.hudSide !== "right");
+      document.getElementById("hudRight").classList.toggle("active", settings.hudSide === "right");
+      document.getElementById("hudSm").classList.toggle("active", settings.hudSize === "sm");
+      document.getElementById("hudMd").classList.toggle("active", settings.hudSize === "md");
+      document.getElementById("hudLg").classList.toggle("active", settings.hudSize === "lg");
+      document.getElementById("swHz").classList.toggle("on", !!settings.hudShowHz);
+      document.getElementById("swRam").classList.toggle("on", !!settings.hudShowRam);
+      document.getElementById("swTemp").classList.toggle("on", !!settings.hudShowTemp);
+      document.getElementById("swBatt").classList.toggle("on", !!settings.hudShowBatt);
+      document.getElementById("swTime").classList.toggle("on", !!settings.hudShowTime);
+      document.getElementById("swKeepOn").classList.toggle("on", !!settings.keepScreenOn);
+      document.getElementById("inpDailyLim").value = settings.dailyLimitMin;
+      document.getElementById("inpBreak").value = settings.breakEveryMin;
+      document.getElementById("pingServer").value = `${settings.pingHost}:${settings.pingPort}`;
+      renderChPreview();
+    }
+
+    function loadSettings() {
+      const raw = callBridge("getSettingsJson");
+      if (raw) try { settings = Object.assign(settings, JSON.parse(raw)); } catch (e) {}
+      applyTheme();
+    }
+
+    function setSetting(k, v) {
+      settings[k] = v;
+      callBridge("saveSettingsJson", JSON.stringify(settings));
+      applyTheme();
+    }
+
+    function togSetting(k) { setSetting(k, !settings[k]); }
 
     function refreshTelemetry() {
-      if (!hasBridge) return;
-      const t = JSON.parse(AndroidBridge.getTelemetryJson());
-      document.getElementById("deviceName").textContent = t.deviceName;
-      document.getElementById("devModel").textContent = t.deviceName;
-      document.getElementById("devVer").textContent = "Android " + t.androidVersion;
-      document.getElementById("devCharge").textContent = t.charging ? "Đang sạc ⚡" : "Dùng pin";
+      const raw = callBridge("getTelemetryJson");
+      if (!raw) return;
+      const t = JSON.parse(raw);
+      document.getElementById("devTop").textContent = t.deviceName;
+      document.getElementById("sysDev").textContent = t.deviceName;
+      document.getElementById("sysOs").textContent = `Android ${t.androidVersion} (API ${t.sdkInt}) • ${t.abi}`;
+      document.getElementById("sysHw").textContent = `${t.cpuCores} nhân • ${t.ramTotalMB} MB RAM`;
+      document.getElementById("cpuMeta").textContent = `${t.cpuCores} nhân`;
 
-      const tempEl = document.getElementById("kpiTemp");
-      tempEl.textContent = t.batteryTempC.toFixed(1) + "°C";
-      tempEl.className = "kpi-val " + (t.batteryTempC >= 42 ? "hot" : (t.batteryTempC >= 38 ? "warn" : "ok"));
+      const ramEl = document.getElementById("kRam");
+      ramEl.textContent = t.ramPct >= 0 ? t.ramPct + "%" : "N/A";
+      ramEl.className = "mv num " + (t.ramPct >= 85 ? "bad" : t.ramPct >= 70 ? "warn" : "");
+      document.getElementById("ramBar").style.width = (t.ramPct >= 0 ? t.ramPct : 0) + "%";
+      document.getElementById("mRam").textContent = `${t.ramUsedMB}/${t.ramTotalMB}MB`;
 
-      document.getElementById("kpiBatt").textContent = t.batteryPct + "%";
-      document.getElementById("kpiRam").textContent = t.ramPct + "%";
-      document.getElementById("kpiHz").textContent = t.refreshRateHz + "Hz";
-      document.getElementById("ramDetail").textContent = t.ramUsedMB + " / " + t.ramTotalMB + " MB";
-      document.getElementById("ramPctTxt").textContent = t.ramPct + "%";
-      document.getElementById("ramBar").style.width = t.ramPct + "%";
-      document.getElementById("volRange").value = t.volumePct;
-      document.getElementById("volVal").textContent = t.volumePct + "%";
+      const tempEl = document.getElementById("kTemp");
+      if (t.batteryTempC !== null && t.batteryTempC !== undefined) {
+        tempEl.textContent = Number(t.batteryTempC).toFixed(1) + "°";
+        tempEl.className = "mv num " + (t.batteryTempC >= 42 ? "bad" : t.batteryTempC >= 39 ? "warn" : "ok");
+      } else {
+        tempEl.textContent = "N/A"; tempEl.className = "mv num";
+      }
 
-      setPermBadge("permOverlay", t.overlayGranted);
-      setPermBadge("permDnd", t.dndGranted);
-      setPermBadge("permMic", t.micGranted);
+      document.getElementById("kHz").textContent = t.refreshRateHz + "Hz";
+      document.getElementById("mCpu").textContent = t.cpuFreqMHz ? t.cpuFreqMHz + " MHz" : "N/A";
+      document.getElementById("mBatt").textContent = `${t.batteryPct}% ${t.charging ? "Sạc" : ""}`;
 
-      voiceActive = t.voiceActive;
-      document.getElementById("btnVoiceToggle").textContent = voiceActive ? "■ Tắt nghe thử Đổi giọng" : "🎙️ Bật nghe thử Đổi giọng";
+      if (t.storage && t.storage.ok) {
+        const freeGB = (t.storage.freeMB / 1024).toFixed(1);
+        const totGB = (t.storage.totalMB / 1024).toFixed(1);
+        document.getElementById("mStor").textContent = freeGB + " GB";
+        document.getElementById("storSummary").textContent = `Còn trống ${freeGB} GB / ${totGB} GB (${t.storage.usedPct}% đã dùng)`;
+        document.getElementById("storBar").style.width = t.storage.usedPct + "%";
+        document.getElementById("storAdvice").textContent = t.storage.lowStorage
+          ? "Cảnh báo: Bộ nhớ gần đầy (< 3GB hoặc > 90%). Nên giải phóng dữ liệu tải về hoặc ứng dụng ít dùng."
+          : "Dung lượng lưu trữ ổn định. Ứng dụng không tự ý xóa dữ liệu riêng tư của game khác.";
+      }
+
+      const netMap = { wifi:"Wi-Fi", cellular:"Di động (4G/5G)", ethernet:"Ethernet", online:"Trực tuyến", offline:"Mất kết nối", unknown:"Không rõ" };
+      document.getElementById("netType").textContent = netMap[t.networkType] || t.networkType;
+      document.getElementById("preStatus").textContent = (t.ramPct >= 82 || (t.batteryTempC && t.batteryTempC >= 41)) ? "Nên tối ưu trước khi chơi" : "Sẵn sàng";
+
+      if (t.volumePct >= 0) { document.getElementById("volRange").value = t.volumePct; document.getElementById("volVal").textContent = t.volumePct + "%"; }
+      if (t.brightnessPct >= 0) { document.getElementById("brRange").value = t.brightnessPct; document.getElementById("brVal").textContent = t.brightnessPct + "%"; }
+      document.getElementById("swLockRot").classList.toggle("on", !t.autoRotate);
+      document.getElementById("fxSupport").textContent = t.audioFxSupported ? "Có hỗ trợ" : "Không hỗ trợ";
+
+      setBadge("pOverlay", t.overlayGranted);
+      setBadge("pDnd", t.dndGranted);
+      setBadge("pUsage", t.usageGranted);
+      setBadge("pWrite", t.writeSettingsGranted);
+      if(typeof t.micGranted !== "undefined") setBadge("pMic", t.micGranted);
+      syncPermOnboard(t);
+      if(typeof t.voiceActive !== "undefined") { voiceOn = !!t.voiceActive; document.getElementById("btnVoice").textContent = voiceOn ? "Tắt nghe thử tai nghe" : "Bật nghe thử tai nghe"; }
+
+      // Record real sample for chart (max 24 points)
+      if (t.ramPct >= 0) {
+        perfSamples.push({ ram: t.ramPct, temp: t.batteryTempC });
+        if (perfSamples.length > 24) perfSamples.shift();
+        renderPerfChart();
+      }
     }
 
-    function setPermBadge(id, ok) {
+    function setBadge(id, ok) {
       const el = document.getElementById(id);
-      el.textContent = ok ? "Đã cấp ✓" : "Cấp quyền";
-      el.className = "badge " + (ok ? "badge-ok" : "badge-no");
+      el.textContent = ok ? "Đã cấp" : "Cấp quyền";
+      el.className = "badge " + (ok ? "is-ok" : "is-no");
     }
 
-    function loadGames(showMsg) {
-      if (!hasBridge) return;
-      allGames = JSON.parse(AndroidBridge.getInstalledGamesJson());
+    function renderPerfChart() {
+      const box = document.getElementById("perfChart");
+      if (perfSamples.length < 2) {
+        box.innerHTML = `<div class="sub" style="text-align:center;padding-top:38px;">Đang thu thập dữ liệu RAM thật...</div>`;
+        return;
+      }
+      const w = 320, h = 96;
+      const pts = perfSamples.map((p, i) => `${((i / (perfSamples.length - 1)) * (w - 16) + 8).toFixed(1)},${(h - 12 - (p.ram / 100) * (h - 24)).toFixed(1)}`).join(" ");
+      box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%">
+        <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="${pts}" />
+        <text x="8" y="12" fill="var(--muted)" font-size="9">RAM % (${perfSamples[perfSamples.length - 1].ram}%)</text>
+      </svg>`;
+    }
+
+    function loadGames(msg) {
+      const raw = callBridge("getInstalledGamesJson");
+      if (!raw) return;
+      games = JSON.parse(raw);
       renderGames();
-      if (showMsg) showToast(`Đã quét được ${allGames.length} game thật trên máy`);
+      if (msg) toast(`Đã quét ${games.length} game trên thiết bị`);
+    }
+
+
+    // === GAMING SPLASH ===
+    function openPermOnboard() {
+      const el = document.getElementById("permOnboard");
+      if (!el) return;
+      el.classList.remove("hidden", "leaving");
+      refreshTelemetry();
+    }
+    function exitAppFromOnboard() {
+      sfx(280, 0.08, 0.03);
+      if (hasB() && typeof AndroidBridge.exitApp === "function") {
+        callBridge("exitApp");
+      } else {
+        toast("Đã chọn Hủy / Thoát (trên Android sẽ đóng ứng dụng)");
+      }
+    }
+    function dismissPermOnboard() {
+      sfx(620, 0.05, 0.025);
+      const el = document.getElementById("permOnboard");
+      if (el) {
+        el.classList.add("leaving");
+        setTimeout(() => el.classList.add("hidden"), 280);
+      }
+      if (!settings.onboardingPermsDone) setSetting("onboardingPermsDone", true);
+    }
+    function syncPermOnboard(t) {
+      const pairs = [
+        ["poOverlay", "poItemOverlay", !!t.overlayGranted],
+        ["poDnd", "poItemDnd", !!t.dndGranted],
+        ["poUsage", "poItemUsage", !!t.usageGranted],
+        ["poWrite", "poItemWrite", !!t.writeSettingsGranted],
+        ["poMic", "poItemMic", !!t.micGranted],
+      ];
+      let done = 0;
+      pairs.forEach(([bid, iid, ok]) => {
+        if (ok) done++;
+        const b = document.getElementById(bid);
+        if (b) { b.textContent = ok ? "Đã cấp" : "Cấp quyền"; b.className = "badge " + (ok ? "is-ok" : "is-no"); }
+        const item = document.getElementById(iid);
+        if (item) item.classList.toggle("granted", ok);
+      });
+      const pr = document.getElementById("poProgress");
+      if (pr) pr.textContent = `${done}/5`;
+      const bar = document.getElementById("poBar");
+      if (bar) bar.style.width = `${(done / 5) * 100}%`;
+      const btn = document.getElementById("poContinue");
+      if (btn) btn.textContent = done === 5 ? "Đồng ý (5/5)" : "Đồng ý";
+    }
+    function hideSplash() {
+      const s = document.getElementById("splash");
+      if (s && !s.classList.contains("done")) {
+        s.classList.add("done");
+        setTimeout(() => s.remove(), 360);
+        if (!settings.onboardingPermsDone) openPermOnboard();
+      }
+    }
+    setTimeout(() => { const l = document.getElementById("splashLog"); if (l) l.textContent = "CHECKING RAM • TEMP • DISPLAY..."; }, 340);
+    setTimeout(() => { const l = document.getElementById("splashLog"); if (l) l.textContent = "TURBO ENGINE READY"; }, 760);
+    setTimeout(hideSplash, 1180);
+
+    // === BOOST IGNITION ANIMATION ===
+    let boostLogs = [];
+
+    // Tactile tap ripple wave
+    document.addEventListener("pointerdown", e => {
+      if (["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)) return;
+      const d = document.createElement("div");
+      d.className = "ripple-dot";
+      d.style.left = e.clientX + "px";
+      d.style.top = e.clientY + "px";
+      document.body.appendChild(d);
+      setTimeout(() => d.remove(), 500);
+    });
+
+    // Smooth numeric roll-up for Boost Overlay
+    function animateCountMB(el, target) {
+      const start = performance.now(), dur = 520;
+      function step(now) {
+        const p = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = "+" + Math.round(target * eased) + " MB";
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function playBoostFx(label, freedMB, onDone) {
+      const fx = document.getElementById("boostFx");
+      const ring = document.getElementById("boostRing");
+      const num = document.getElementById("boostNum");
+      const lbl = document.getElementById("boostLbl");
+      ["bs1","bs2","bs3"].forEach(id => document.getElementById(id).classList.remove("on"));
+      ring.style.strokeDashoffset = "415";
+      num.textContent = "+0 MB";
+      lbl.textContent = label || "TURBO BOOST";
+      fx.classList.add("show"); sfx(280, 0.14, 0.05); setTimeout(() => sfx(620, 0.18, 0.045), 420);
+      setTimeout(() => { document.getElementById("bs1").classList.add("on"); ring.style.strokeDashoffset = "240"; }, 120);
+      setTimeout(() => {
+        document.getElementById("bs2").classList.add("on");
+        ring.style.strokeDashoffset = "100";
+        animateCountMB(num, freedMB || 0);
+      }, 420);
+      setTimeout(() => { document.getElementById("bs3").classList.add("on"); ring.style.strokeDashoffset = "0"; }, 720);
+      setTimeout(() => { fx.classList.remove("show"); if (onDone) onDone(); }, 1080);
+
+      boostLogs.unshift({ at: new Date().toLocaleTimeString("vi-VN"), label: label || "Dọn RAM", freedMB: freedMB || 0 });
+      if (boostLogs.length > 8) boostLogs.pop();
+      renderBoostLog();
+    }
+    function renderBoostLog() {
+      const b = document.getElementById("boostLog"); if (!b) return;
+      if (!boostLogs.length) return;
+      b.innerHTML = boostLogs.map(x => `<div class="row"><span>${esc(x.label)} <span class="sub">(${x.at})</span></span><strong class="num ok">+${x.freedMB} MB</strong></div>`).join("");
+    }
+
+
+    // === REACTION TIME TESTER ===
+    let rxState = "idle", rxTimer = null, rxStart = 0;
+    let rxBest = Number(localStorage.getItem("gs_rx_best") || 0);
+    function onReactionTap() {
+      const pad = document.getElementById("rxPad");
+      if (rxState === "idle" || rxState === "done") {
+        rxState = "wait"; pad.className = "rx-pad wait"; pad.textContent = "Chờ chuyển sang XANH...";
+        rxTimer = setTimeout(() => {
+          rxState = "go"; rxStart = performance.now();
+          pad.className = "rx-pad go"; pad.textContent = "CHẠM NGAY!";
+        }, 1200 + Math.random() * 1900);
+      } else if (rxState === "wait") {
+        clearTimeout(rxTimer); rxState = "done";
+        pad.className = "rx-pad"; pad.textContent = "Bấm quá sớm! Chạm để thử lại";
+      } else if (rxState === "go") {
+        const ms = Math.round(performance.now() - rxStart);
+        rxState = "done"; pad.className = "rx-pad"; pad.textContent = `${ms} ms — Chạm để đo lại`;
+        if (!rxBest || ms < rxBest) { rxBest = ms; localStorage.setItem("gs_rx_best", String(ms)); }
+        document.getElementById("rxBest").textContent = `Kỷ lục: ${rxBest} ms`;
+      }
+    }
+
+    // === MULTI-TOUCH TEST PAD ===
+    function initTouchPad() {
+      const pad = document.getElementById("touchPad"); if (!pad) return;
+      const draw = e => {
+        e.preventDefault();
+        const rect = pad.getBoundingClientRect();
+        pad.querySelectorAll(".tdot").forEach(d => d.remove());
+        const pts = e.touches || [];
+        for (let i = 0; i < pts.length; i++) {
+          const d = document.createElement("div"); d.className = "tdot";
+          d.style.left = (pts[i].clientX - rect.left) + "px";
+          d.style.top = (pts[i].clientY - rect.top) + "px";
+          pad.appendChild(d);
+        }
+        pad.dataset.cnt = pts.length;
+      };
+      pad.addEventListener("touchstart", draw, { passive: false });
+      pad.addEventListener("touchmove", draw, { passive: false });
+      pad.addEventListener("touchend", draw, { passive: false });
+    }
+
+    // === LIVE DISPLAY HZ DETECTOR (real requestAnimationFrame) ===
+    function measureLiveHz() {
+      let frames = 0, t0 = performance.now();
+      function step(now) {
+        frames++;
+        if (now - t0 >= 800) {
+          const hz = Math.round((frames * 1000) / (now - t0));
+          const el = document.getElementById("hzLive");
+          if (el) el.textContent = `Thực tế: ~${hz}Hz`;
+          return;
+        }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    // === EYE CARE TINT ===
+    function setEyeTint(alpha) {
+      document.getElementById("eyeTint").style.background = `rgba(255,140,40,${alpha})`;
+      document.getElementById("eyeOff").classList.toggle("active", alpha === 0);
+      document.getElementById("eyeLow").classList.toggle("active", alpha === 0.08);
+      document.getElementById("eyeWarm").classList.toggle("active", alpha === 0.16);
+      localStorage.setItem("gs_eye_tint", String(alpha));
+    }
+
+
+
+    function renderGameDeck() {
+      const deck = document.getElementById("gameDeck"); if (!deck) return;
+      if (!games.length) { deck.classList.add("hidden"); return; }
+      deck.classList.remove("hidden");
+      deck.innerHTML = games.slice(0, 6).map((g, i) => {
+        const ico = g.icon ? `<img src="${g.icon}" alt="" />` : `<div class="gfb">${esc((g.title||"G")[0])}</div>`;
+        return `<div class="dcard ${i===0?'active':''}" onclick="highlightDeck(this)">
+          ${ico}
+          <div class="dinfo">
+            <div class="dtag">${esc(g.genre)} · ${g.sizeMB} MB</div>
+            <div class="dtitle">${esc(g.title)}</div>
+            <button class="dplay" onclick="event.stopPropagation();launchGame('${esc(g.packageName)}','${esc(g.title)}')">CHƠI NGAY</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+    function highlightDeck(el) {
+      document.querySelectorAll("#gameDeck .dcard").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      sfx(500, 0.04, 0.024);
     }
 
     function renderGames() {
-      const list = document.getElementById("gameList");
-      const filtered = selectedGenre === "ALL" ? allGames : allGames.filter(g => g.genre === selectedGenre);
+      renderGameDeck();
+      const q = (document.getElementById("searchGame").value || "").trim().toLowerCase();
+      const filtered = games.filter(g => {
+        const matchQ = !q || g.title.toLowerCase().includes(q) || g.packageName.toLowerCase().includes(q);
+        const matchG = genre === "ALL" || (genre === "FAV" ? g.favorite : g.genre === genre);
+        return matchQ && matchG;
+      });
       document.getElementById("gameCount").textContent = filtered.length;
-      if (filtered.length === 0) {
-        list.innerHTML = `<div class="empty-box">Chưa phát hiện game nào trong mục này.<br/><br/>Bấm <strong>+ Thêm</strong> để chọn trực tiếp bất kỳ ứng dụng/game nào đã cài trên điện thoại.</div>`;
+      const box = document.getElementById("gameList");
+      if (!filtered.length) {
+        box.innerHTML = `<div class="empty">Không có game phù hợp.<br/>Nhấn <strong>+ Thêm</strong> để chọn trực tiếp ứng dụng từ máy.</div>`;
         return;
       }
-      list.innerHTML = filtered.map(g => {
-        const iconHtml = g.icon
-          ? `<img class="game-icon" src="${g.icon}" alt="${g.title}" />`
-          : `<div class="game-icon-fallback">🎮</div>`;
-        return `
-          <div class="game-card">
-            ${iconHtml}
-            <div class="game-info">
-              <div class="game-title">${g.title}</div>
-              <div class="game-meta">${g.genre} · ${g.sizeMB} MB${g.playMinutes > 0 ? " · " + g.playMinutes + "p hôm nay" : ""}</div>
-            </div>
-            <button class="launch-btn" onclick="launchGame('${g.packageName}')">▶ CHƠI</button>
-          </div>`;
+      box.innerHTML = filtered.map((g, idx) => {
+        const ico = g.icon ? `<img class="gicon" src="${g.icon}" alt="" />` : `<div class="gfb">${esc((g.title||"G")[0])}</div>`;
+        const playTxt = g.todayMin >= 0 ? `${g.todayMin}p hôm nay` : "Chưa cấp Usage Stats";
+        return `<div class="gcard" style="--i:${Math.min(idx, 10)}">
+          ${ico}
+          <div class="ginfo">
+            <div class="gtitle">${esc(g.title)}</div>
+            <div class="gmeta num">${esc(g.genre)} · ${g.sizeMB} MB · ${playTxt}</div>
+          </div>
+          <button class="sqbtn ${g.favorite ? "fav" : ""}" onclick="onFav('${esc(g.packageName)}')" title="Yêu thích">
+            <svg class="ico" viewBox="0 0 24 24" style="fill:${g.favorite ? "currentColor" : "none"}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+          <button class="sqbtn" onclick="openProf('${esc(g.packageName)}')" title="Hồ sơ riêng">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button class="playbtn" onclick="launchGame('${esc(g.packageName)}','${esc(g.title)}')">CHƠI</button>
+        </div>`;
       }).join("");
     }
 
-    function launchGame(pkg) {
-      const dnd = document.getElementById("chkAutoDnd").checked;
-      const ov = document.getElementById("chkAutoOverlay").checked;
-      const killed = AndroidBridge.boostAndLaunchGame(pkg, dnd, ov, crosshairColor);
-      showToast(`Đã dọn ${killed} tiến trình nền • Đang mở game...`);
+    function onFav(pkg) { callBridge("toggleFavorite", pkg); loadGames(false); }
+    function launchGame(pkg, title) {
+      const r = JSON.parse(callBridge("boostAndLaunchGame", pkg, title) || "{}");
+      playBoostFx(title.toUpperCase(), r.freedMB || 0, () => toast(`Đã tối ưu +${r.freedMB || 0} MB • ${title}`));
     }
-
     function doCleanRam() {
-      const killed = AndroidBridge.cleanRam();
-      refreshTelemetry();
-      showToast(`Đã dọn ${killed} tiến trình nền!`);
+      const r = JSON.parse(callBridge("cleanRamJson") || "{}");
+      playBoostFx("DỌN RAM NỀN", r.freedMB || 0, () => { refreshTelemetry(); toast(`Giải phóng ${r.freedMB || 0} MB (${r.killed || 0} tiến trình)`); });
+    }
+    function doToggleDnd() {
+      dndOn = !dndOn;
+      if (callBridge("toggleDnd", dndOn)) {
+        document.getElementById("btnDnd").textContent = dndOn ? "DND: BẬT" : "DND";
+        toast(dndOn ? "Đã bật Không làm phiền" : "Đã tắt Không làm phiền");
+      }
+    }
+    function openHud() {
+      if (callBridge("startOverlay", "", true)) toast("Đã mở bảng HUD nổi");
+      else toast("Cần cấp quyền Hiển thị trên ứng dụng khác");
     }
 
-    function doToggleDnd() {
-      dndState = !dndState;
-      const ok = AndroidBridge.toggleDnd(dndState);
-      if (ok) {
-        document.getElementById("btnQuickDnd").classList.toggle("active", dndState);
-        showToast(dndState ? "Đã bật Không làm phiền (DND)" : "Đã tắt DND");
+    function openAddApp() {
+      document.getElementById("addModal").classList.remove("hidden");
+      const apps = JSON.parse(callBridge("getAllUserAppsJson") || "[]");
+      document.getElementById("allAppsList").innerHTML = apps.map(a => `<div class="gcard">
+        ${a.icon ? `<img class="gicon" src="${a.icon}" />` : `<div class="gfb">${esc((a.title||"A")[0])}</div>`}
+        <div class="ginfo"><div class="gtitle">${esc(a.title)}</div><div class="gmeta num">${a.sizeMB} MB</div></div>
+        <button class="pill ${a.added ? "" : "acc"}" onclick="toggleExtra('${esc(a.packageName)}',${a.added})">${a.added ? "Gỡ" : "Thêm"}</button>
+      </div>`).join("");
+    }
+    function toggleExtra(pkg, added) {
+      callBridge(added ? "removeCustomGame" : "addCustomGame", pkg);
+      loadGames(false); openAddApp();
+    }
+
+    function openProf(pkg) {
+      editingPkg = pkg;
+      const g = games.find(x => x.packageName === pkg);
+      const p = JSON.parse(callBridge("getGameProfileJson", pkg) || "{}");
+      document.getElementById("profTitle").textContent = g ? g.title : "Hồ sơ game";
+      document.getElementById("pfHud").classList.toggle("on", !!p.autoOverlay);
+      document.getElementById("pfDnd").classList.toggle("on", !!p.autoDnd);
+      document.getElementById("pfRot").classList.toggle("on", !!p.lockRotate);
+      const v = p.volumePct >= 0 ? p.volumePct : -1;
+      document.getElementById("pfVol").value = v; document.getElementById("pfVolV").textContent = v < 0 ? "Giữ nguyên" : v + "%";
+      const b = p.brightnessPct >= 5 ? p.brightnessPct : -1;
+      document.getElementById("pfBr").value = b; document.getElementById("pfBrV").textContent = b < 5 ? "Giữ nguyên" : b + "%";
+      document.getElementById("pfLim").value = p.dailyLimitMin || 0;
+      document.getElementById("profModal").classList.remove("hidden");
+    }
+    function saveProfile() {
+      callBridge("saveGameProfileJson", editingPkg, JSON.stringify({
+        autoOverlay: document.getElementById("pfHud").classList.contains("on"),
+        autoDnd: document.getElementById("pfDnd").classList.contains("on"),
+        lockRotate: document.getElementById("pfRot").classList.contains("on"),
+        volumePct: Number(document.getElementById("pfVol").value),
+        brightnessPct: Number(document.getElementById("pfBr").value),
+        dailyLimitMin: Number(document.getElementById("pfLim").value)
+      }));
+      document.getElementById("profModal").classList.add("hidden");
+      toast("Đã lưu hồ sơ riêng cho game");
+    }
+
+    function savePingHost() {
+      const [h, p] = document.getElementById("pingServer").value.split(":");
+      setSetting("pingHost", h); setSetting("pingPort", Number(p));
+    }
+    function runPing() {
+      const el = document.getElementById("kPing"); el.textContent = "...";
+      setTimeout(() => {
+        const ms = callBridge("measurePingMs", settings.pingHost, settings.pingPort);
+        if (ms === null || ms < 0) {
+          el.textContent = "OFF"; el.className = "mv num bad";
+          document.getElementById("pingStats").textContent = "Mất kết nối hoặc máy chủ không phản hồi.";
+        } else {
+          el.textContent = ms + "ms";
+          el.className = "mv num " + (ms <= 60 ? "ok" : ms <= 120 ? "warn" : "bad");
+          pingHistory.push(ms); if (pingHistory.length > 10) pingHistory.shift();
+          const avg = Math.round(pingHistory.reduce((a, b) => a + b, 0) / pingHistory.length);
+          const mn = Math.min(...pingHistory), mx = Math.max(...pingHistory);
+          document.getElementById("pingStats").textContent = `Hiện tại: ${ms}ms · Trung bình: ${avg}ms · Min/Max: ${mn}/${mx}ms${ms > 120 ? " (Cảnh báo độ trễ cao)" : ""}`;
+        }
+      }, 20);
+    }
+
+    function loadAiAdvice() {
+      const raw = callBridge("getAiAdviceJson"); if (!raw) return;
+      const a = JSON.parse(raw);
+      document.getElementById("aiTier").textContent = a.tier;
+      document.getElementById("aiSummary").textContent = a.deviceSummary;
+      document.getElementById("aiTips").innerHTML = (a.tips || []).map(t => `<div class="tip-item">• ${esc(t)}</div>`).join("");
+    }
+
+    function runBenchmark() {
+      const b = document.getElementById("btnBench");
+      b.textContent = "Đang đo..."; b.disabled = true;
+      setTimeout(() => {
+        callBridge("runBenchmarkJson");
+        b.textContent = "Chạy đo"; b.disabled = false;
+        renderBenchmarks(); toast("Hoàn tất benchmark thiết bị");
+      }, 40);
+    }
+
+    function renderBenchmarks() {
+      const arr = JSON.parse(callBridge("getBenchmarksJson") || "[]");
+      if (!arr.length) return;
+      const last = arr[arr.length - 1];
+      document.getElementById("benchLatest").innerHTML = `
+        <div class="g2" style="margin-bottom:6px;">
+          <div>CPU Score: <strong class="num">${last.cpuScore}</strong> (${last.cpuAvgMs}ms)</div>
+          <div>RAM Speed: <strong class="num">${last.memMBs > 0 ? last.memMBs + " MB/s" : "N/A"}</strong></div>
+          <div>Ổn định: <strong class="num">${last.stabilityPct}%</strong></div>
+          <div>Tổng điểm: <strong class="num acc">${last.totalScore}</strong></div>
+        </div>
+        <div class="sub">${esc(last.gpuNote)}</div>`;
+      if (arr.length >= 2) {
+        const prev = arr[arr.length - 2];
+        const diff = last.totalScore - prev.totalScore;
+        document.getElementById("benchCompare").innerHTML = `<div class="sub num">So với lần trước (${prev.totalScore}): <strong class="${diff >= 0 ? "ok" : "bad"}">${diff >= 0 ? "+" : ""}${diff} điểm</strong></div>`;
       }
     }
 
-    function openOverlayNow() {
-      const ok = AndroidBridge.startOverlay("", crosshairColor, true);
-      showToast(ok ? "Đã mở thanh nổi Game Turbo!" : "Hãy cấp quyền hiển thị trên ứng dụng khác!");
+    function onVol(v) { document.getElementById("volVal").textContent = v + "%"; callBridge("setVolumePct", Number(v)); }
+    function onBright(v) {
+      document.getElementById("brVal").textContent = v + "%";
+      if (!callBridge("setBrightnessPct", Number(v))) toast("Cần cấp quyền Sửa cài đặt hệ thống");
+    }
+    function onLockRot() {
+      const sw = document.getElementById("swLockRot");
+      const lock = !sw.classList.contains("on");
+      if (!callBridge("setAutoRotate", !lock)) return toast("Cần cấp quyền Sửa cài đặt hệ thống");
+      sw.classList.toggle("on", lock);
     }
 
-    function onVolChange(v) {
-      document.getElementById("volVal").textContent = v + "%";
-      if (hasBridge) AndroidBridge.setVolumePct(Number(v));
+    function saveAudioProfile() {
+      const name = document.getElementById("audioProfName").value.trim();
+      if (!name) return toast("Nhập tên hồ sơ âm thanh");
+      const list = JSON.parse(callBridge("getAudioProfilesJson") || "[]");
+      list.push({ name, volumePct: Number(document.getElementById("volRange").value) });
+      callBridge("saveAudioProfilesJson", JSON.stringify(list));
+      document.getElementById("audioProfName").value = "";
+      renderAudioProfiles(); toast("Đã lưu hồ sơ âm thanh");
+    }
+    function renderAudioProfiles() {
+      const list = JSON.parse(callBridge("getAudioProfilesJson") || "[]");
+      const box = document.getElementById("audioProfilesList");
+      if (!list.length) { box.innerHTML = `<div class="sub">Chưa có hồ sơ âm thanh nào.</div>`; return; }
+      box.innerHTML = list.map((p, i) => `<div class="row"><span>${esc(p.name)} (${p.volumePct}%)</span><div style="display:flex;gap:5px;"><button class="pill" onclick="onVol(${p.volumePct});document.getElementById('volRange').value=${p.volumePct}">Áp dụng</button><button class="pill" onclick="delAudioProf(${i})">Xóa</button></div></div>`).join("");
+    }
+    function delAudioProf(idx) {
+      const list = JSON.parse(callBridge("getAudioProfilesJson") || "[]");
+      list.splice(idx, 1); callBridge("saveAudioProfilesJson", JSON.stringify(list)); renderAudioProfiles();
     }
 
-    function reqOverlay() { AndroidBridge.openOverlayPermission(); }
-    function reqDnd() { AndroidBridge.openDndPermission(); }
-    function reqMic() { AndroidBridge.requestMicPermission(); }
-
-    function toggleVoice() {
-      const res = JSON.parse(AndroidBridge.toggleVoiceChanger(!voiceActive));
-      if (!res.ok) return showToast(res.error);
-      voiceActive = res.active;
-      document.getElementById("btnVoiceToggle").textContent = voiceActive ? "■ Tắt nghe thử Đổi giọng" : "🎙️ Bật nghe thử Đổi giọng";
-      showToast(voiceActive ? "Đang bật đổi giọng thời gian thực!" : "Đã tắt đổi giọng");
+    function renderHistory() {
+      const hasUsage = games.some(g => g[histRange] >= 0);
+      document.getElementById("histNotice").textContent = hasUsage ? "Dữ liệu lấy từ Android UsageStatsManager." : "Chưa cấp quyền Thống kê sử dụng (Usage Stats) — hãy cấp quyền ở tab Hệ thống.";
+      const sorted = [...games].filter(g => (g[histRange] || 0) > 0).sort((a, b) => b[histRange] - a[histRange]).slice(0, 6);
+      const box = document.getElementById("histChart");
+      if (!sorted.length) {
+        box.innerHTML = `<div class="sub" style="text-align:center;padding-top:38px;">Chưa có dữ liệu thời gian chơi.</div>`;
+        document.getElementById("topGame").textContent = "Game chơi nhiều nhất: --";
+        return;
+      }
+      const maxV = Math.max(...sorted.map(g => g[histRange]), 1);
+      box.innerHTML = sorted.map(g => `<div style="display:flex;align-items:center;gap:6px;margin:4px 0;font-size:10.5px;">
+        <span style="width:92px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(g.title)}</span>
+        <div style="flex:1;height:8px;background:var(--surface-2);border-radius:4px;overflow:hidden;"><div style="height:100%;width:${(g[histRange]*100/maxV)}%;background:var(--accent);"></div></div>
+        <span class="num" style="width:40px;text-align:right;">${g[histRange]}p</span>
+      </div>`).join("");
+      document.getElementById("topGame").textContent = `Game chơi nhiều nhất: ${sorted[0].title} (${sorted[0][histRange]} phút)`;
     }
 
-    function openAddAppModal() {
-      const modal = document.getElementById("addAppModal");
-      modal.classList.remove("hidden");
-      const apps = JSON.parse(AndroidBridge.getAllUserAppsJson());
-      const box = document.getElementById("allAppsList");
-      box.innerHTML = apps.map(a => {
-        const iconHtml = a.icon ? `<img class="game-icon" src="${a.icon}" />` : `<div class="game-icon-fallback">📱</div>`;
-        return `
-          <div class="game-card">
-            ${iconHtml}
-            <div class="game-info">
-              <div class="game-title">${a.title}</div>
-              <div class="game-meta">${a.sizeMB} MB</div>
-            </div>
-            <button class="pill-btn" onclick="toggleExtraApp('${a.packageName}', ${a.added})">${a.added ? "Gỡ" : "+ Thêm"}</button>
-          </div>`;
+    function renderSessions() {
+      const list = JSON.parse(callBridge("getSessionsJson") || "[]").reverse().slice(0, 12);
+      const box = document.getElementById("sessionList");
+      if (!list.length) { box.textContent = "Chưa có phiên nào được ghi nhận (mở game từ GameSpace Turbo để tự lưu)."; return; }
+      box.innerHTML = list.map(s => {
+        let spark = "";
+        if (Array.isArray(s.temps) && s.temps.length >= 2) {
+          const mn = Math.min(...s.temps) - 0.5, mx = Math.max(...s.temps) + 0.5;
+          const pts = s.temps.map((t, i) => `${((i/(s.temps.length-1))*68+2).toFixed(1)},${(20 - ((t-mn)/(mx-mn||1))*16).toFixed(1)}`).join(" ");
+          spark = `<svg width="72" height="22" viewBox="0 0 72 22"><polyline fill="none" stroke="var(--accent)" stroke-width="1.8" points="${pts}"/></svg><span class="num sub">${Math.max(...s.temps)}°</span>`;
+        }
+        return `<div class="row"><span>${esc(s.title)}</span><div style="display:flex;align-items:center;gap:6px;">${spark}<strong class="num">${Math.max(1, Math.round(s.durationSec / 60))}p</strong></div></div>`;
       }).join("");
     }
 
-    function toggleExtraApp(pkg, isAdded) {
-      if (isAdded) AndroidBridge.removeCustomGamePackage(pkg);
-      else AndroidBridge.addCustomGamePackage(pkg);
-      loadGames(false);
-      openAddAppModal();
+    function exportReport() {
+      const lines = ["Game,The loai,Dung luong MB,Ngay (phut),7 ngay (phut),30 ngay (phut)"];
+      games.forEach(g => lines.push(`"${g.title}","${g.genre}",${g.sizeMB},${Math.max(0,g.todayMin)},${Math.max(0,g.weekMin)},${Math.max(0,g.monthMin)}`));
+      callBridge("shareReportText", "GameSpace Turbo Report", lines.join("\n"));
+      toast("Đã chuẩn bị báo cáo CSV");
     }
 
-    document.querySelectorAll("#genreFilters .chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#genreFilters .chip").forEach(c => c.classList.remove("active"));
-        btn.classList.add("active");
-        selectedGenre = btn.dataset.g;
-        renderGames();
-      });
-    });
+    function doExportBackup() {
+      const txt = callBridge("exportBackupJson") || "{}";
+      document.getElementById("backupBox").value = txt;
+      toast("Đã tạo dữ liệu sao lưu JSON");
+    }
+    function doImportBackup() {
+      const raw = document.getElementById("backupBox").value.trim();
+      if (!raw) return toast("Dán dữ liệu JSON vào ô trước");
+      if (callBridge("importBackupJson", raw)) {
+        loadSettings(); loadGames(false); toast("Khôi phục dữ liệu thành công");
+      } else toast("Dữ liệu JSON không hợp lệ");
+    }
 
-    document.querySelectorAll("#crosshairColors .color-dot").forEach(dot => {
-      dot.addEventListener("click", () => {
-        document.querySelectorAll("#crosshairColors .color-dot").forEach(d => d.classList.remove("active"));
-        dot.classList.add("active");
-        crosshairColor = dot.dataset.c;
-        showToast("Đã đổi màu tâm ngắm!");
-      });
-    });
+    document.querySelectorAll("#genreFilters .chip").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("#genreFilters .chip").forEach(c => c.classList.remove("active"));
+      b.classList.add("active"); genre = b.dataset.g; renderGames();
+    }));
+    document.querySelectorAll("#histRange .chip").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("#histRange .chip").forEach(c => c.classList.remove("active"));
+      b.classList.add("active"); histRange = b.dataset.r; renderHistory();
+    }));
+    document.querySelectorAll("#profileModes .chip").forEach(b => b.addEventListener("click", () => setSetting("activeProfile", b.dataset.p)));
+    document.querySelectorAll("#accentRow .cdot").forEach(d => d.addEventListener("click", () => setSetting("accent", d.dataset.a)));
 
-    document.querySelectorAll("#voiceGrid .voice-chip").forEach(chip => {
-      chip.addEventListener("click", () => {
-        document.querySelectorAll("#voiceGrid .voice-chip").forEach(c => c.classList.remove("active"));
-        chip.classList.add("active");
-        if (hasBridge) AndroidBridge.setVoiceMode(chip.dataset.m);
-        showToast("Chế độ giọng: " + chip.textContent.trim());
-      });
-    });
+    window.onNativeResume = () => { refreshTelemetry(); loadGames(false); };
+    window.onGamesChanged = () => loadGames(false);
 
-    window.onNativeResume = () => {
-      refreshTelemetry();
-      if (!document.getElementById("authScreen").classList.contains("hidden")) return;
-      loadGames(false);
-    };
-
-    // Init
     (function init() {
-      if (hasBridge) {
-        const cur = AndroidBridge.getCurrentUserJson();
-        if (cur) {
-          try { enterApp(JSON.parse(cur)); } catch (e) {}
-        }
-      }
-      setInterval(() => {
-        if (hasBridge && document.getElementById("authScreen").classList.contains("hidden")) {
-          refreshTelemetry();
-        }
-      }, 3000);
+      loadSettings();
+      refreshTelemetry();
+      loadGames(false);
+      loadAiAdvice();
+      initTouchPad();
+      if (rxBest) document.getElementById("rxBest").textContent = `Kỷ lục: ${rxBest} ms`;
+      setEyeTint(Number(localStorage.getItem("gs_eye_tint") || 0));
+      setInterval(refreshTelemetry, 3500);
+      setInterval(() => { if (!document.getElementById('tab-history').classList.contains('hidden')) renderTimers(); }, 1000);
     })();
   </script>
 </body>

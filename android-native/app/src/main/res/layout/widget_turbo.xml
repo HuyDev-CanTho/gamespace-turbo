@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:padding="12dp"
+    android:background="#0B0C0E">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="GAMESPACE TURBO"
+            android:textColor="#FF5722"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/wStats"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="RAM --%  •  --°C"
+            android:textColor="#F3F4F6"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:paddingTop="2dp" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/wCleanBtn"
+        android:layout_width="wrap_content"
+        android:layout_height="36dp"
+        android:text="Dọn RAM"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:backgroundTint="#FF5722" />
+</LinearLayout>
