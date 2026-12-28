@@ -14,6 +14,12 @@
   <img src="https://img.shields.io/badge/Safety-Anti--Ban%20Safe-16A34A?style=flat-square" alt="Anti-Ban Safe" />
 </p>
 
+<p>
+  <a href="https://github.com/HuyDev-CanTho/gamespace-turbo-dowload/releases/latest">
+    <img src="https://img.shields.io/badge/T%E1%BA%A3i%20APK-GameSpace%20Turbo%20v1.0.0-FF5722?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Tải APK GameSpace Turbo" />
+  </a>
+</p>
+
 </div>
 
 ---
@@ -56,10 +62,9 @@ Toàn bộ công cụ tích hợp sẵn và vận hành ngay trên thiết bị:
 
 ## 📥 Tải và cài đặt
 
-1. Vào mục **[Actions](../../actions)** trên repo này.
-2. Mở lần chạy **Build Android APK** mới nhất có dấu tích xanh ✅.
-3. Cuộn xuống phần **Artifacts**, bấm tải file APK của bản build.
-4. Giải nén lấy file **`.apk`**, mở trên điện thoại Android (7.0 trở lên) và cài đặt.
+1. Truy cập trang tải chính thức: **[GameSpace Turbo Releases](https://github.com/HuyDev-CanTho/gamespace-turbo-dowload/releases/latest)**.
+2. Ở phiên bản mới nhất, cuộn xuống mục **Assets** và bấm tải file **`.apk`**.
+3. Mở file **`.apk`** vừa tải trên điện thoại Android (7.0 trở lên), bật cho phép cài đặt từ nguồn không xác định (nếu máy hỏi) và cài đặt.
 
 ### Cấp quyền lần đầu để dùng đủ tính năng
 Ngay sau Boot Splash ở lần mở đầu tiên, màn hình **Thiết lập quyền truy cập** sẽ hiện trực tiếp với 5 quyền hệ thống (bấm **Đồng ý** để vào app hoặc **Hủy / Thoát** để đóng):
